@@ -769,6 +769,9 @@
         <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#cbd5e1;margin:0;cursor:pointer;">
           <input type="checkbox" id="btTrendOnly" style="width:auto;margin:0;"> 僅順勢訊號
         </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#fcd34d;margin:0;cursor:pointer;">
+          <input type="checkbox" id="btNoTimeout" style="width:auto;margin:0;"> 不限超時(只看TP/SL)
+        </label>
       </div>
       <button type="button" class="btn-primary" id="btRunBtn" style="width:100%;padding:7px;">開始回測 (套用目前濾網/防禦模式)</button>
       <div id="btStatus" style="font-size:10px;color:#8aa0be;margin-top:5px;">將沿用目前設定的 VP、TP2、貼身/波段、硬結構過濾與自訂訊號排除。</div>
@@ -1666,13 +1669,13 @@ function calcExactHalfBeFeeR(entry, sl, tp1, tp2, exitP, st, feeSide) {
   else { feeUsd += exitP * fs; }
   return feeUsd / risk;
 }
-function evaluateSignalOutcome(sg, bars, customStop, tf) {
+function evaluateSignalOutcome(sg, bars, customStop, tf, noTimeout) {
   var stop = (typeof customStop === 'number' && isFinite(customStop)) ? customStop : sg.stopPrice;
   var risk = Math.abs(sg.price - stop); if (!isFinite(risk) || risk <= 0) { risk = sg.price * 0.005; }
   var tp2Mult = state.tp2R === 1.2 ? 1.2 : 1.5;
   var tp1 = sg.price + sg.dir * 1.0 * risk, tp2 = sg.price + sg.dir * tp2Mult * risk;
   var lastClosedIdx = bars.length - 2;
-  var maxBars = getTimeoutBarsByTf(tf || state.timeframe);
+  var maxBars = noTimeout ? Math.max(0, lastClosedIdx - sg.idx) : getTimeoutBarsByTf(tf || state.timeframe);
   var limitIdx = Math.min(lastClosedIdx, sg.idx + maxBars);
   var tp1Hit = false, tp1BarIdx = -1, stdDone = false, stdStatus = 'open', exitBarIdx = -1, exitPrice = sg.price;
   var beDone = false, beStatus = 'open', beExitBarIdx = -1, beExitPrice = sg.price, conflict = false, z, b, slNow, tp1Now, tp2Now, beNow;
@@ -1707,7 +1710,7 @@ function evaluateSignalOutcome(sg, bars, customStop, tf) {
       }
     }
   }
-  if (!beDone && (lastClosedIdx - sg.idx) >= maxBars && limitIdx >= sg.idx + maxBars) {
+  if (!noTimeout && !beDone && (lastClosedIdx - sg.idx) >= maxBars && limitIdx >= sg.idx + maxBars) {
     var tBar = bars[limitIdx];
     beDone = true; beExitBarIdx = limitIdx; beExitPrice = tBar.c;
     beStatus = tp1Hit ? 'timeout_tp1' : 'timeout';
@@ -3554,6 +3557,7 @@ function runAppBacktest() {
   var mode = document.getElementById('btMode').value;
   var useBe = document.getElementById('btUseBe').checked;
   var trendOnly = document.getElementById('btTrendOnly').checked;
+  var noTimeout = document.getElementById('btNoTimeout') ? document.getElementById('btNoTimeout').checked : false;
   var barsNeed = getBtBarsNeed(tf, days);
   var warmup = Math.min(300, Math.max(60, state.vpLen));
   var fetchTotal = barsNeed + warmup;
@@ -3579,7 +3583,7 @@ function runAppBacktest() {
     stEl.textContent = '資料抓取中 ' + done + '/' + total + ' 檔（近 ' + days + ' 天 · ' + tf + '）...';
   }).then(function(results) {
     var tp2Mult = state.tp2R === 1.2 ? 1.2 : 1.5;
-    var allEvents = [], okCoins = 0, shortCoins = 0, r, j;
+    var allEvents = [], openEvents = [], tp1BarsArr = [], tp2BarsArr = [], okCoins = 0, shortCoins = 0, r, j;
     for (r = 0; r < results.length; r++) {
       if (!results[r].ok) { continue; }
       okCoins++;
@@ -3597,9 +3601,16 @@ function runAppBacktest() {
         if (trendOnly && !isTr) { continue; }
         var rp = buildEntryPlan(state.defenseMode, sg, bars, an.atr14, an.allObs, an.trend, sg.frvpAtBar || an.frvp, an.allFvgs);
         if (isBlockedByHardFilter(rp)) { continue; }
-        var ev = evaluateSignalOutcome(sg, bars, rp.sl, tf);
+        var ev = evaluateSignalOutcome(sg, bars, rp.sl, tf, noTimeout);
         var st = useBe ? ev.beStatus : ev.status;
-        if (st === 'open' || st === 'open_tp1') { continue; }
+        if (st === 'open' || st === 'open_tp1') {
+          openEvents.push({ sym: sym, time: sg.time, dir: sg.dir, name: sg.name, status: st, barsHeld: Math.max(0, (bars.length - 2) - sg.idx) });
+          continue;
+        }
+        var exitIdx = useBe ? ev.beExitBarIdx : ev.exitBarIdx;
+        var barsHeld = exitIdx > sg.idx ? (exitIdx - sg.idx) : 0;
+        if (ev.tp1Hit && ev.tp1BarIdx > sg.idx) { tp1BarsArr.push(ev.tp1BarIdx - sg.idx); }
+        if (st === 'tp2' && barsHeld > 0) { tp2BarsArr.push(barsHeld); }
         var rVal = 0, feeR = 0, netR = 0;
         if (useBe) {
           rVal = ev.rawR;
@@ -3617,7 +3628,7 @@ function runAppBacktest() {
         }
         allEvents.push({
           sym: sym, tf: tf, time: sg.time, dir: sg.dir, name: sg.name,
-          status: st, rawR: rVal, feeR: feeR, netR: netR,
+          status: st, rawR: rVal, feeR: feeR, netR: netR, barsHeld: barsHeld,
           entry: rp.entry, sl: rp.sl, tp1: rp.tp1, tp2: rp.tp2, isCounter: !isTr
         });
       }
@@ -3644,13 +3655,27 @@ function runAppBacktest() {
     var pnlTot = eq - cap, roi = cap > 0 ? (pnlTot / cap) * 100 : 0;
     var wr = allEvents.length > 0 ? (wins / allEvents.length) * 100 : null;
     var eqCls = pnlTot >= 0 ? 'text-em' : 'text-rd';
+    function fmtAvgMedBars(arr) {
+      if (!arr || !arr.length) { return '--'; }
+      var s = arr.slice().sort(function(a, b) { return a - b; });
+      var sum = 0, k;
+      for (k = 0; k < s.length; k++) { sum += s[k]; }
+      var avg = sum / s.length;
+      var mid = s.length % 2 === 1 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+      return avg.toFixed(1) + '/' + mid.toFixed(1) + '根';
+    }
+    var tp2HitCnt = 0;
+    for (i = 0; i < allEvents.length; i++) { if (allEvents[i].status === 'tp2') { tp2HitCnt++; } }
+    var tp2Rate = allEvents.length > 0 ? (tp2HitCnt / allEvents.length) * 100 : null;
     document.getElementById('btKpiGrid').innerHTML =
       '<div class="mini-box"><div class="mini-label">最終淨值 (扣雙邊費0.1%)</div><div class="mini-val mono ' + eqCls + '">' + eq.toFixed(2) + ' U (' + (roi >= 0 ? '+' : '') + roi.toFixed(2) + '%)</div></div>' +
       '<div class="mini-box"><div class="mini-label">總損益 / 淨R值</div><div class="mini-val mono ' + eqCls + '">' + (pnlTot >= 0 ? '+' : '') + pnlTot.toFixed(2) + ' U / ' + fmtR(netRSum) + '</div></div>' +
       '<div class="mini-box"><div class="mini-label">勝率 / 筆數</div><div class="mini-val mono">' + (wr === null ? '--' : wr.toFixed(1) + '%') + ' / ' + allEvents.length + ' 筆</div></div>' +
-      '<div class="mini-box"><div class="mini-label">最大回撤 / 連虧</div><div class="mini-val mono text-am">-' + mdd.toFixed(2) + '% / ' + maxLoss + ' 筆</div></div>';
+      '<div class="mini-box"><div class="mini-label">最大回撤 / 連虧</div><div class="mini-val mono text-am">-' + mdd.toFixed(2) + '% / ' + maxLoss + ' 筆</div></div>' +
+      '<div class="mini-box"><div class="mini-label">TP1 / TP2 達標均·中位耗時</div><div class="mini-val mono">' + fmtAvgMedBars(tp1BarsArr) + ' · ' + fmtAvgMedBars(tp2BarsArr) + '</div></div>' +
+      '<div class="mini-box"><div class="mini-label">TP2 抵達率 / 未結算(不計分母)</div><div class="mini-val mono">' + (tp2Rate === null ? '--' : tp2Rate.toFixed(1) + '%') + ' / ' + openEvents.length + ' 筆</div></div>';
     drawBtEquityCanvas(eqPts, cap);
-    document.getElementById('btListTitle').textContent = '歷史模擬交易 (' + allEvents.length + ' 筆 · 近 ' + days + ' 天已結算)';
+    document.getElementById('btListTitle').textContent = '歷史模擬交易 (' + allEvents.length + ' 筆已結算' + (openEvents.length > 0 ? ' · ' + openEvents.length + ' 筆未結算' : '') + ' · 近 ' + days + ' 天)';
     var lh = '', rev = allEvents.slice().reverse();
     for (i = 0; i < rev.length; i++) {
       var tr = rev[i];
@@ -3669,7 +3694,7 @@ function runAppBacktest() {
           '<span class="mono ' + pCls + '"><b>' + (tr.pnlU >= 0 ? '+' : '') + tr.pnlU.toFixed(2) + 'U</b> (' + fmtR(tr.netR) + ')</span>' +
         '</div>' +
         '<div style="display:flex;justify-content:space-between;margin-top:3px;font-size:9.5px;color:#8aa0be;" class="mono">' +
-          '<span>' + fmtBtTime(tr.time) + ' · ' + stLbl + ' · 進 ' + fmtPrice(tr.entry) + '</span>' +
+          '<span>' + fmtBtTime(tr.time) + ' · ' + stLbl + ' · ' + tr.barsHeld + '根 · 進 ' + fmtPrice(tr.entry) + '</span>' +
           '<span>淨值 ' + tr.eqAfter.toFixed(1) + 'U</span>' +
         '</div></div>';
     }
