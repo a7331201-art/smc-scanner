@@ -1,1 +1,1 @@
-# smc-scanner
+# index.html
