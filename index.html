@@ -2506,7 +2506,8 @@ function renderChartDetails() {
   var ldPlan = (activeLedgerTrade && activeLedgerTrade.sym === activeChartData.sym) ? getLedgerTradePlan(activeLedgerTrade, bars) : null;
   if (ldPlan) {
     var dTxt = activeLedgerTrade.dir === 1 ? '多' : '空';
-    var lTxt = '帳本進行中：' + activeLedgerTrade.sym + ' ' + dTxt + ' · 進場 ' + fmtPrice(ldPlan.entry) + ' · SL ' + fmtPrice(ldPlan.sl) + ' · TP2 ' + fmtPrice(ldPlan.tp2);
+    var lPrefix = activeLedgerTrade.status === 'closed' ? ('帳本已平倉(' + (activeLedgerTrade.closeLabel || '平倉') + ')：') : '帳本進行中：';
+    var lTxt = lPrefix + activeLedgerTrade.sym + ' ' + dTxt + ' · 進場 ' + fmtPrice(ldPlan.entry) + ' · SL ' + fmtPrice(ldPlan.sl) + ' · TP2 ' + fmtPrice(ldPlan.tp2);
     document.getElementById('chartPreviewText').textContent = lTxt; document.getElementById('cardPreviewText').textContent = lTxt;
     bTop.className = 'preview-banner open'; bCard.className = 'card-preview-banner open';
   } else if (selSig) {
@@ -3243,6 +3244,7 @@ function renderLedgerModal() {
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:10px;color:#8aa0be;">' +
         '<span class="mono">進 ' + fmtPrice(t.entry) + (t.exitPrice ? (' → 平 ' + fmtPrice(t.exitPrice)) : (' · SL ' + fmtPrice(t.sl))) + '</span>' +
         '<div style="display:flex;gap:4px;">' +
+          '<button type="button" class="btn" data-ld-act="chart" data-tid="' + t.id + '" style="padding:2px 6px;font-size:9.5px;border-color:rgba(59,130,246,0.55);color:#93c5fd;">看圖表</button>' +
           '<button type="button" class="btn" data-ld-act="reopen" data-tid="' + t.id + '" style="padding:2px 6px;font-size:9.5px;border-color:rgba(59,130,246,0.55);color:#93c5fd;">放回進行中</button>' +
           '<button type="button" class="btn" data-ld-act="del" data-tid="' + t.id + '" style="padding:2px 6px;font-size:9.5px;">刪除</button>' +
         '</div>' +
