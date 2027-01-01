@@ -2387,19 +2387,37 @@ function getLedgerTradePlan(tr, bars) {
   var tp1 = (parseFloat(tr.tp1) > 0) ? parseFloat(tr.tp1) : (entry + dir * risk);
   var tp2Mult = (typeof tr.tp2R === 'number' && tr.tp2R > 0) ? tr.tp2R : (state.tp2R === 1.2 ? 1.2 : 1.5);
   var tp2 = (parseFloat(tr.tp2) > 0) ? parseFloat(tr.tp2) : (entry + dir * risk * tp2Mult);
-  var n = bars.length, sigIdx = Math.max(0, n - 15);
-  var bestDiff = Infinity, i;
-  for (i = Math.max(0, n - 100); i < n; i++) {
-    var df = Math.abs(bars[i].c - entry);
-    if (df < bestDiff) { bestDiff = df; sigIdx = i; }
+  var exitPrice = (tr.status === 'closed' && parseFloat(tr.exitPrice) > 0) ? parseFloat(tr.exitPrice) : null;
+  var n = bars.length, sigIdx = -1, exitBarIdx = -1, i;
+  var createdAt = Number(tr.createdAt) || 0;
+  var closedAt = Number(tr.closedAt) || 0;
+  if (createdAt > 0) {
+    for (i = 0; i < n; i++) {
+      if (bars[i].t >= createdAt) { sigIdx = i; break; }
+    }
+    if (sigIdx < 0) { sigIdx = n - 1; }
+  } else {
+    var bestDiff = Infinity;
+    sigIdx = Math.max(0, n - 15);
+    for (i = Math.max(0, n - 100); i < n; i++) {
+      var df = Math.abs(bars[i].c - entry);
+      if (df < bestDiff) { bestDiff = df; sigIdx = i; }
+    }
+  }
+  if (exitPrice !== null && closedAt > 0) {
+    for (i = sigIdx; i < n; i++) {
+      if (bars[i].t >= closedAt) { exitBarIdx = i; break; }
+    }
   }
   return {
-    isLedger: true, mode: state.defenseMode, dir: dir, sigIdx: sigIdx,
+    isLedger: true, isClosed: tr.status === 'closed', mode: state.defenseMode, dir: dir,
+    sigIdx: sigIdx, exitBarIdx: exitBarIdx, exitPrice: exitPrice,
     entry: entry, sl: sl, tp1: tp1, tp2: tp2, tp2R: tp2Mult,
     slPct: ((sl - entry) / entry) * 100,
     tp1Pct: ((tp1 - entry) / entry) * 100,
     tp2Pct: ((tp2 - entry) / entry) * 100,
-    slInsideSwingExtreme: false, slInsideVA: false, midRangeWarn: false, barriers: [], wideStopWarn: Math.abs(((sl - entry) / entry) * 100) > 5
+    slInsideSwingExtreme: false, slInsideVA: false, midRangeWarn: false, barriers: [],
+    wideStopWarn: Math.abs(((sl - entry) / entry) * 100) > 5
   };
 }
 function openChart(sym, keepLedgerTrade) {
@@ -2605,7 +2623,14 @@ function drawChart() {
   var selSig = findSignalById(an, selectedSignalId), ctxFrvp = (selSig && selSig.frvpAtBar) ? selSig.frvpAtBar : an.frvp;
   var ldDrawPlan = (activeLedgerTrade && activeLedgerTrade.sym === activeChartData.sym) ? getLedgerTradePlan(activeLedgerTrade, bars) : null;
   var plan = ldDrawPlan ? ldDrawPlan : (selSig ? buildEntryPlan(state.defenseMode, selSig, bars, an.atr14, an.allObs, an.trend, ctxFrvp, an.allFvgs) : (state.defenseMode === 'swing' ? an.swingPlan : an.tightPlan));
-  if ((state.showPlanBox || ldDrawPlan) && plan) { lo = Math.min(lo, plan.sl, plan.tp2); hi = Math.max(hi, plan.sl, plan.tp2); }
+  if ((state.showPlanBox || ldDrawPlan) && plan) {
+    lo = Math.min(lo, plan.sl, plan.tp2);
+    hi = Math.max(hi, plan.sl, plan.tp2);
+    if (plan.exitPrice !== null && isFinite(plan.exitPrice)) {
+      lo = Math.min(lo, plan.exitPrice);
+      hi = Math.max(hi, plan.exitPrice);
+    }
+  }
   if (!isFinite(lo) || hi <= lo) { lo = bars[n - 1].l * 0.99; hi = bars[n - 1].h * 1.01; }
   var span = (hi - lo) * priceScaleMult, mid = (hi + lo) * 0.5 + priceOffset * (hi - lo);
   lo = mid - span * 0.56; hi = mid + span * 0.56; if (hi <= lo) { hi = lo + 1; }
@@ -2681,6 +2706,18 @@ function drawChart() {
       ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(16,185,129,0.85)'; ctx.beginPath(); ctx.moveTo(bx1, ty2); ctx.lineTo(bx2, ty2); ctx.stroke(); ctx.setLineDash([]);
     }
     ctx.beginPath(); ctx.arc(rawBx1, ey, 3.5, 0, Math.PI * 2); ctx.fillStyle = '#f59e0b'; ctx.fill();
+    if (ldDrawPlan && plan.isClosed && plan.exitPrice !== null && isFinite(plan.exitPrice)) {
+      var exY = yOf(plan.exitPrice);
+      var exX = plan.exitBarIdx >= 0 ? Math.max(bx1, Math.min(plotW - 6, xOf(plan.exitBarIdx))) : bx2;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = 'rgba(96,165,250,0.95)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(bx1, exY); ctx.lineTo(bx2, exY); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(exX, exY, 3.8, 0, Math.PI * 2);
+      ctx.fillStyle = '#3b82f6'; ctx.fill();
+    }
   }
   for (i = sI; i <= eI; i++) {
     var b = bars[i], cx = xOf(i), col = b.c >= b.o ? '#10b981' : '#ef4444';
@@ -2735,6 +2772,9 @@ function drawChart() {
       { txt: (boxEv && boxEv.tp1Hit) ? '進場/保本' : '進場', y: yOf(plan.entry), bg: '#3b2808', bd: '#f59e0b', fg: '#fde68a' },
       { txt: 'SL', y: yOf(plan.sl), bg: '#5c1414', bd: '#ef4444', fg: '#fca5a5' }
     ];
+    if (ldDrawPlan && plan.isClosed && plan.exitPrice !== null && isFinite(plan.exitPrice)) {
+      pills.push({ txt: '平倉', y: yOf(plan.exitPrice), bg: '#1e3a8a', bd: '#3b82f6', fg: '#dbeafe' });
+    }
     pills.sort(cmpPillY);
     for (i = 0; i < pills.length; i++) {
       pills[i].h = 16; pills[i].w = ctx.measureText(pills[i].txt).width + 12;
