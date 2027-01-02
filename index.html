@@ -1012,27 +1012,27 @@
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0 2px;">
         <span style="font-size:10.5px;color:#cbd5e1;font-weight:700;">回測核心 3 開關</span>
-        <span class="bt-meta-pill">1H · 防:波段 · 固定2%</span>
+        <span class="bt-meta-pill" id="btMetaPill">1H · 防:貼身 · 固定2%</span>
       </div>
       <div class="bt-core-row" id="btCoreRow">
         <button type="button" class="bt-core-btn active" data-bt-chk="btOfAlign"><span class="dot"></span>OF力道同向</button>
-        <button type="button" class="bt-core-btn active" data-bt-chk="btTrendOnly"><span class="dot"></span>僅順勢訊號</button>
-        <button type="button" class="bt-core-btn active" data-bt-chk="btUseBe"><span class="dot"></span>1.0R保本</button>
+        <button type="button" class="bt-core-btn" data-bt-chk="btTrendOnly"><span class="dot"></span>僅順勢訊號</button>
+        <button type="button" class="bt-core-btn" data-bt-chk="btUseBe"><span class="dot"></span>1.0R保本</button>
       </div>
       <details class="bt-adv" id="btAdvDetails">
         <summary>進階回測選項（預設收合）</summary>
         <div class="bt-adv-grid">
-          <button type="button" class="bt-adv-sw active" data-bt-chk="btNoTimeout">不限超時(只看TP/SL)</button>
-          <button type="button" class="bt-adv-sw" data-bt-chk="btHighCorr">只留高度(BTC≥0.70)</button>
+          <button type="button" class="bt-adv-sw" data-bt-chk="btNoTimeout">不限超時(只看TP/SL)</button>
+          <button type="button" class="bt-adv-sw active" data-bt-chk="btHighCorr">只留高度(BTC≥0.70)</button>
           <button type="button" class="bt-adv-sw" data-bt-chk="btResonance">只留共振(≥2訊號)</button>
           <button type="button" class="bt-adv-sw" data-bt-chk="btPoiDual">只留OB+FVG雙重疊</button>
         </div>
       </details>
       <div style="display:none;">
-        <input type="checkbox" id="btUseBe" checked>
-        <input type="checkbox" id="btTrendOnly" checked>
-        <input type="checkbox" id="btNoTimeout" checked>
-        <input type="checkbox" id="btHighCorr">
+        <input type="checkbox" id="btUseBe">
+        <input type="checkbox" id="btTrendOnly">
+        <input type="checkbox" id="btNoTimeout">
+        <input type="checkbox" id="btHighCorr" checked>
         <input type="checkbox" id="btResonance">
         <input type="checkbox" id="btPoiDual">
         <input type="checkbox" id="btOfAlign" checked>
@@ -1327,9 +1327,9 @@ function defaultState() {
   return {
     watchlist: ['BTCUSDT', 'ETHUSDT'], timeframe: '1H', vpLen: 50, tp2R: 1.5,
     labelMode: 'trend', showOB: true, showFVG: true, showSessions: true,
-    showPlanBox: true, defenseMode: 'swing', conflFilter: 'strict4',
+    showPlanBox: true, defenseMode: 'tight', conflFilter: 'strict4',
     signalFilterMode: 'all', excludedSignals: { '突破多': 1 }, lbAlign: 'all',
-    marketMode: 'crypto', hardNoMidRange: false, hardNoSlInVA: false, hardNoBarrier: false, hardWr50: true, hardNoWideSl: true, hardNoHighFee: true, hardHighCorr: false,
+    marketMode: 'crypto', hardNoMidRange: false, hardNoSlInVA: false, hardNoBarrier: false, hardWr50: true, hardNoWideSl: true, hardNoHighFee: true, hardHighCorr: true,
     btResonance: false, btPoiDual: false, btOfAlign: true
   };
 }
@@ -3788,6 +3788,19 @@ function syncBtDaysUI() {
       sel.options[i].text = val + ' (' + getBtBarsNeed(val, btDays) + '根)';
     }
   }
+  syncBtMetaPill();
+}
+function syncBtMetaPill() {
+  var pill = document.getElementById('btMetaPill');
+  if (!pill) { return; }
+  var tfEl = document.getElementById('btTf');
+  var tfTxt = (tfEl && tfEl.value) ? tfEl.value : (state.timeframe || '1H');
+  var defTxt = state.defenseMode === 'tight' ? '貼身' : '波段';
+  var modeEl = document.getElementById('btMode');
+  var riskEl = document.getElementById('btRisk');
+  var rVal = riskEl ? (parseFloat(riskEl.value) || 2) : 2;
+  var mTxt = (modeEl && modeEl.value === 'compound') ? ('複利' + rVal + '%') : ('固定' + rVal + '%');
+  pill.textContent = tfTxt + ' · 防:' + defTxt + ' · ' + mTxt;
 }
 function dedupSortBars(rows) {
   rows.sort(function(a, b) { return a.t - b.t; });
@@ -4043,7 +4056,7 @@ function runAppBacktest() {
           if (crAt === null || crAt < 0.70) { corrSkipped++; continue; }
         }
         var rp = buildEntryPlan(state.defenseMode, sg, bars, an.atr14, an.allObs, an.trend, sg.frvpAtBar || an.frvp, an.allFvgs);
-        if (isBlockedByHardFilter(rp)) { continue; }
+        if (isBlockedByHardFilter(rp, tf)) { continue; }
         var ev = evaluateSignalOutcome(sg, bars, rp.sl, tf, noTimeout);
         var st = useBe ? ev.beStatus : ev.status;
         if (st === 'open' || st === 'open_tp1') {
@@ -4081,11 +4094,14 @@ function runAppBacktest() {
     var eq = cap, peak = cap, mdd = 0, wins = 0, netRSum = 0, fixedRisk = cap * (riskPct / 100);
     var eqPts = [{ t: 0, eq: cap }], maxLoss = 0, curLoss = 0, i;
     for (i = 0; i < allEvents.length; i++) {
+      if (eq <= 0) { break; }
       var e = allEvents[i];
       var riskU = mode === 'compound' ? (eq * (riskPct / 100)) : fixedRisk;
+      if (riskU <= 0) { break; }
       e.riskU = riskU;
       e.pnlU = riskU * e.netR;
       eq += e.pnlU;
+      if (eq < 0) { eq = 0; }
       e.eqAfter = eq;
       if (eq > peak) { peak = eq; }
       var dd = peak > 0 ? ((peak - eq) / peak) * 100 : 0;
@@ -4174,6 +4190,7 @@ function openBtModal() {
   if (poiEl) { poiEl.checked = !!state.btPoiDual; }
   var ofEl = document.getElementById('btOfAlign');
   if (ofEl) { ofEl.checked = !!state.btOfAlign; }
+  if (window.syncBtSwitchesUI) { window.syncBtSwitchesUI(); }
   syncBtDaysUI();
   document.getElementById('btModal').className = 'modal-bg open';
 }
@@ -4255,6 +4272,13 @@ function initEvents() {
   bindClick('openBtBtn', openBtModal);
   bindClick('closeBtModal', closeBtModal);
   bindClick('btRunBtn', runAppBacktest);
+  ['btTf', 'btMode', 'btRisk'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('change', syncBtMetaPill);
+      el.addEventListener('input', syncBtMetaPill);
+    }
+  });
   var btDaysRow = document.getElementById('btDaysRow');
   if (btDaysRow) {
     btDaysRow.onclick = function(e) {
