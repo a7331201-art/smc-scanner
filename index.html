@@ -161,7 +161,7 @@
   }
 
   .hard-filter-row {
-    display: flex; flex-wrap: nowrap; gap: 4px; width: 100%; overflow: hidden;
+    display: flex; flex-wrap: wrap; gap: 4px; width: 100%; overflow: hidden;
     padding: 6px 10px 0;
   }
   .hard-pill {
@@ -570,6 +570,7 @@
     <button type="button" class="hard-pill" id="hfMidBtn">擋中段</button>
     <button type="button" class="hard-pill" id="hfSlVaBtn">擋箱內SL</button>
     <button type="button" class="hard-pill" id="hfBarBtn">擋前擋阻力</button>
+    <button type="button" class="hard-pill" id="hfHighCorrBtn">只留高度</button>
   </div>
 
   <div class="custom-sig-box" id="customSigBox">
@@ -1008,7 +1009,7 @@ function defaultState() {
     labelMode: 'trend', showOB: true, showFVG: true, showSessions: true,
     showPlanBox: true, defenseMode: 'tight', conflFilter: 'strict4',
     signalFilterMode: 'all', excludedSignals: {}, lbAlign: 'all',
-    marketMode: 'crypto', hardNoMidRange: false, hardNoSlInVA: false, hardNoBarrier: false, hardWr50: true, hardNoWideSl: true, hardNoHighFee: true
+    marketMode: 'crypto', hardNoMidRange: false, hardNoSlInVA: false, hardNoBarrier: false, hardWr50: true, hardNoWideSl: true, hardNoHighFee: true, hardHighCorr: false
   };
 }
 function defaultLedger() {
@@ -1047,6 +1048,7 @@ function mergeStateObject(base, src) {
   if (typeof src.hardWr50 === 'boolean') { base.hardWr50 = src.hardWr50; }
   if (typeof src.hardNoWideSl === 'boolean') { base.hardNoWideSl = src.hardNoWideSl; }
   if (typeof src.hardNoHighFee === 'boolean') { base.hardNoHighFee = src.hardNoHighFee; }
+  if (typeof src.hardHighCorr === 'boolean') { base.hardHighCorr = src.hardHighCorr; }
   if (src.excludedSignals && typeof src.excludedSignals === 'object') {
     var exMap = {}, k;
     for (k in src.excludedSignals) {
@@ -1748,10 +1750,11 @@ function buildBarCloseMap(bars) {
   for (i = 0; i <= end; i++) { map[bars[i].t] = bars[i].c; }
   return map;
 }
-function calcBtcCorrelationFromMap(bars, btcCloseMap, len, tf) {
-  if (!bars || !btcCloseMap || bars.length < 15) { return null; }
+function calcBtcCorrelationAt(bars, btcCloseMap, endIdx, len, tf) {
+  if (!bars || !btcCloseMap || bars.length < 15 || endIdx < 12) { return null; }
   var maxGap = tfSec(tf) * 1000 * 1.05, rA = [], rB = [], i, b0, b1, p0, p1;
-  for (i = bars.length - 2; i >= 1 && rA.length < (len || 50); i--) {
+  var startI = Math.min(bars.length - 2, endIdx);
+  for (i = startI; i >= 1 && rA.length < (len || 50); i--) {
     b1 = bars[i]; b0 = bars[i - 1];
     if ((b1.t - b0.t) > maxGap) { continue; }
     p1 = btcCloseMap[b1.t]; p0 = btcCloseMap[b0.t];
@@ -1766,6 +1769,24 @@ function calcBtcCorrelationFromMap(bars, btcCloseMap, len, tf) {
   for (i = 0; i < m; i++) { dA = rA[i] - meanA; dB = rB[i] - meanB; cov += dA * dB; varA += dA * dA; varB += dB * dB; }
   if (varA <= 0 || varB <= 0) { return null; }
   return cov / Math.sqrt(varA * varB);
+}
+function calcBtcCorrelationFromMap(bars, btcCloseMap, len, tf) {
+  return calcBtcCorrelationAt(bars, btcCloseMap, bars.length - 2, len, tf);
+}
+function passHighCorrFilter(sym, row) {
+  if (!state.hardHighCorr) { return true; }
+  if (sym === 'BTCUSDT') { return true; }
+  var btcRow = scanCache['BTCUSDT|' + state.timeframe];
+  if (!btcRow || !btcRow.data || !btcRow.data.bars || btcRow.data.bars.length < 15) { return false; }
+  if (!row || !row.data || !row.data.bars || row.data.bars.length < 15) { return false; }
+  var btcBars = btcRow.data.bars;
+  var cKey = state.timeframe + '|' + sym + '|' + row.data.bars[row.data.bars.length - 2].t + '|' + btcBars[btcBars.length - 2].t;
+  var cr = corrCache[cKey];
+  if (cr === undefined) {
+    cr = calcBtcCorrelationFromMap(row.data.bars, buildBarCloseMap(btcBars), 50, state.timeframe);
+    corrCache[cKey] = cr;
+  }
+  return cr !== null && cr >= 0.70;
 }
 function analyzeData(data, vpLen) {
   var bars = data.bars, n = bars.length, i, j;
@@ -2064,6 +2085,7 @@ function computeAggregateWinRate() {
   for (i = 0; i < universe.length; i++) {
     sym = universe[i]; if (!passMarketFilter(sym)) { continue; }
     row = scanCache[sym + '|' + state.timeframe]; if (!row || !row.data || !row.analysis) { continue; }
+    if (!passHighCorrFilter(sym, row)) { continue; }
     coins++; if (row.analysis.trend === 1) { bullTrendCoins++; } else { bearTrendCoins++; }
     wrAll = computeWinRateStats(row.analysis.mergedSigs, 'all', row.analysis.trend, row.data.bars, row.analysis.atr14, row.analysis.allObs, state.defenseMode, row.analysis.frvp, row.analysis.allFvgs);
     wrTr = computeWinRateStats(row.analysis.mergedSigs, 'trend', row.analysis.trend, row.data.bars, row.analysis.atr14, row.analysis.allObs, state.defenseMode, row.analysis.frvp, row.analysis.allFvgs);
@@ -2206,6 +2228,7 @@ function getFilteredQueue() {
     var lt = row.analysis.latestTrend, cf = row.analysis.confl;
     if (!isSignalAllowedByFilter(lt.name)) { continue; }
     if (!passWr50Filter(row)) { continue; }
+    if (!passHighCorrFilter(sym, row)) { continue; }
     if (activeTab === 'all') { out.push(sym); }
     else if (activeTab === 'bull' && lt.dir === 1) { out.push(sym); }
     else if (activeTab === 'bear' && lt.dir === -1) { out.push(sym); }
@@ -2221,6 +2244,7 @@ function renderHome() {
     row = scanCache[sym + '|' + state.timeframe]; if (!row || !row.analysis.latestTrend) { continue; }
     if (!isSignalAllowedByFilter(row.analysis.latestTrend.name)) { continue; }
     if (!passWr50Filter(row)) { continue; }
+    if (!passHighCorrFilter(sym, row)) { continue; }
     allCnt++; if (row.analysis.latestTrend.dir === 1) { bullCnt++; } else { bearCnt++; }
     if (row.analysis.confl.strict4) { strict4++; } else if (row.analysis.confl.near3) { near3++; }
   }
@@ -2241,6 +2265,8 @@ function renderHome() {
   document.getElementById('hfMidBtn').className = 'hard-pill' + (state.hardNoMidRange ? ' active' : '');
   document.getElementById('hfSlVaBtn').className = 'hard-pill' + (state.hardNoSlInVA ? ' active' : '');
   document.getElementById('hfBarBtn').className = 'hard-pill' + (state.hardNoBarrier ? ' active' : '');
+  var hcBtn = document.getElementById('hfHighCorrBtn');
+  if (hcBtn) { hcBtn.className = 'hard-pill' + (state.hardHighCorr ? ' active' : ''); }
   var tfBtns = document.querySelectorAll('#homeTfGroup .tf-btn');
   for (i = 0; i < tfBtns.length; i++) { tfBtns[i].className = 'tf-btn' + (tfBtns[i].getAttribute('data-tf') === state.timeframe ? ' active' : ''); }
   var mktBtns = document.querySelectorAll('#marketModeRow .market-pill');
@@ -3619,17 +3645,30 @@ function runAppBacktest() {
     syms = q.length > 0 ? q.slice(0, 10) : universe.slice(0, 10);
   }
   if (syms.length === 0) { syms = ['BTCUSDT']; }
+  var fetchSyms = syms.slice();
+  if (state.hardHighCorr && fetchSyms.indexOf('BTCUSDT') < 0) {
+    fetchSyms.push('BTCUSDT');
+  }
   btn.disabled = true; btn.textContent = '回測計算中...';
-  stEl.textContent = '正在抓取 ' + syms.length + ' 檔 ' + tf + '（近 ' + days + ' 天共 ' + barsNeed + ' 根 + 暖機 ' + warmup + ' 根）...';
-  fetchBtSymbolsInBatches(syms, tf, fetchTotal, conc, function(done, total) {
+  stEl.textContent = '正在抓取 ' + fetchSyms.length + ' 檔 ' + tf + '（近 ' + days + ' 天共 ' + barsNeed + ' 根 + 暖機 ' + warmup + ' 根）...';
+  fetchBtSymbolsInBatches(fetchSyms, tf, fetchTotal, conc, function(done, total) {
     stEl.textContent = '資料抓取中 ' + done + '/' + total + ' 檔（近 ' + days + ' 天 · ' + tf + '）...';
   }).then(function(results) {
     var tp2Mult = state.tp2R === 1.2 ? 1.2 : 1.5;
+    var btcCloseMapBt = null, corrSkipped = 0, ri;
+    for (ri = 0; ri < results.length; ri++) {
+      if (results[ri].ok && results[ri].sym === 'BTCUSDT') {
+        btcCloseMapBt = buildBarCloseMap(results[ri].data.bars);
+        break;
+      }
+    }
     var allEvents = [], openEvents = [], tp1BarsArr = [], tp2BarsArr = [], okCoins = 0, shortCoins = 0, r, j;
     for (r = 0; r < results.length; r++) {
       if (!results[r].ok) { continue; }
+      var sym = results[r].sym;
+      if (syms.indexOf(sym) < 0) { continue; }
       okCoins++;
-      var sym = results[r].sym, d = results[r].data, bars = d.bars;
+      var d = results[r].data, bars = d.bars;
       if (bars.length < barsNeed) { shortCoins++; }
       var lastBarT = bars[bars.length - 1].t;
       var cutoffMs = lastBarT - (days * 86400 * 1000);
@@ -3641,6 +3680,10 @@ function runAppBacktest() {
         if (!isSignalAllowedByFilter(sg.name)) { continue; }
         var isTr = (sg.dir === (sg.trendAtBar !== undefined ? sg.trendAtBar : an.trend));
         if (trendOnly && !isTr) { continue; }
+        if (state.hardHighCorr && sym !== 'BTCUSDT' && btcCloseMapBt) {
+          var crAt = calcBtcCorrelationAt(bars, btcCloseMapBt, sg.idx, 50, tf);
+          if (crAt === null || crAt < 0.70) { corrSkipped++; continue; }
+        }
         var rp = buildEntryPlan(state.defenseMode, sg, bars, an.atr14, an.allObs, an.trend, sg.frvpAtBar || an.frvp, an.allFvgs);
         if (isBlockedByHardFilter(rp)) { continue; }
         var ev = evaluateSignalOutcome(sg, bars, rp.sl, tf, noTimeout);
@@ -3742,6 +3785,7 @@ function runAppBacktest() {
     }
     document.getElementById('btTradeList').innerHTML = lh || '<div class="text-muted" style="font-size:11px;padding:8px;text-align:center;">此條件在近 ' + days + ' 天無已結算訊號。</div>';
     stEl.textContent = '完成！近 ' + days + ' 天 · 已回測 ' + okCoins + ' 檔' + (shortCoins > 0 ? ('（' + shortCoins + ' 檔歷史不足 ' + days + ' 天）') : '') +
+      (state.hardHighCorr ? (' · 高度濾掉 ' + corrSkipped + ' 筆') : '') +
       ' · 週期 ' + tf + ' · 防:' + (state.defenseMode === 'swing' ? '波段' : '貼身') + ' · TP2:' + tp2Mult + 'R · VP:' + state.vpLen;
     btn.disabled = false; btn.textContent = '開始回測 (套用目前濾網/防禦模式)';
   }, function(err) {
@@ -3904,6 +3948,7 @@ function initEvents() {
   bindClick('hfMidBtn', function() { state.hardNoMidRange = !state.hardNoMidRange; savePersistedState(); renderHome(); if (activeChartData) { renderChartDetails(); } });
   bindClick('hfSlVaBtn', function() { state.hardNoSlInVA = !state.hardNoSlInVA; savePersistedState(); renderHome(); if (activeChartData) { renderChartDetails(); } });
   bindClick('hfBarBtn', function() { state.hardNoBarrier = !state.hardNoBarrier; savePersistedState(); renderHome(); if (activeChartData) { renderChartDetails(); } });
+  bindClick('hfHighCorrBtn', function() { state.hardHighCorr = !state.hardHighCorr; savePersistedState(); renderHome(); });
   bindClick('summaryStrip', function() { activeTab = 'consistent'; renderHome(); });
   bindClick('aggToggleArea', function() { aggExpanded = !aggExpanded; renderAggregateBanner(); });
   bindClick('aggArrow', function() { aggExpanded = !aggExpanded; renderAggregateBanner(); });
