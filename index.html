@@ -828,7 +828,7 @@
       <button type="button" class="smc-seg-btn" data-mode="custom" id="tbModeCustom">自訂</button>
     </div>
     <button type="button" class="smc-chip-toggle" id="top3LongBtn">只留前3多</button>
-    <button type="button" class="smc-filter-trigger" id="btnOpenFilter">篩選 <span id="filterBadge" class="smc-badge">1</span> ▾</button>
+    <button type="button" class="smc-filter-trigger" id="btnOpenFilter">篩選 <span id="filterBadge" class="smc-badge" style="display:none;">0</span> ▾</button>
   </div>
 
   <div class="agg-banner" id="aggBanner">
@@ -1328,7 +1328,7 @@ function defaultState() {
     watchlist: ['BTCUSDT', 'ETHUSDT'], timeframe: '1H', vpLen: 50, tp2R: 1.5,
     labelMode: 'trend', showOB: true, showFVG: true, showSessions: true,
     showPlanBox: true, defenseMode: 'tight', conflFilter: 'strict4',
-    signalFilterMode: 'all', excludedSignals: { '突破多': 1 }, lbAlign: 'all',
+    signalFilterMode: 'all', excludedSignals: {}, lbAlign: 'all',
     marketMode: 'crypto', hardNoMidRange: false, hardNoSlInVA: false, hardNoBarrier: false, hardWr50: true, hardNoWideSl: true, hardNoHighFee: true, hardHighCorr: true,
     btResonance: false, btPoiDual: false, btOfAlign: true
   };
@@ -4580,7 +4580,7 @@ document.addEventListener('visibilitychange', function() {
 
     var badge = document.getElementById('filterBadge');
     if (badge) {
-      var exclCnt = countExcludedSigs();
+      var exclCnt = state.signalFilterMode === 'custom' ? countExcludedSigs() : 0;
       badge.textContent = exclCnt;
       badge.style.display = exclCnt > 0 ? 'inline-block' : 'none';
     }
@@ -4692,14 +4692,14 @@ document.addEventListener('visibilitychange', function() {
     if (resetBtn) {
       resetBtn.onclick = function() {
         state.signalFilterMode = 'all';
-        state.excludedSignals = { '突破多': 1 };
+        state.excludedSignals = {};
         state.hardWr50 = true;
         state.hardNoWideSl = true;
         state.hardNoHighFee = true;
         state.hardNoMidRange = false;
         state.hardNoSlInVA = false;
         state.hardNoBarrier = false;
-        state.hardHighCorr = false;
+        state.hardHighCorr = true;
         savePersistedState();
         window.syncFilterDrawerUI();
         renderHome();
