@@ -2586,9 +2586,9 @@ function renderHome() {
   var wr50Btn = document.getElementById('hfWr50Btn'); if (wr50Btn) { wr50Btn.className = 'hard-pill' + (state.hardWr50 ? ' active' : ''); }
   var wslBtn = document.getElementById('hfWideSlBtn'); if (wslBtn) { wslBtn.className = 'hard-pill' + (state.hardNoWideSl ? ' active' : ''); }
   var feeBtn = document.getElementById('hfFeeBtn'); if (feeBtn) { feeBtn.className = 'hard-pill' + (state.hardNoHighFee ? ' active' : ''); }
-  document.getElementById('hfMidBtn').className = 'hard-pill' + (state.hardNoMidRange ? ' active' : '');
-  document.getElementById('hfSlVaBtn').className = 'hard-pill' + (state.hardNoSlInVA ? ' active' : '');
-  document.getElementById('hfBarBtn').className = 'hard-pill' + (state.hardNoBarrier ? ' active' : '');
+  var midBtn = document.getElementById('hfMidBtn'); if (midBtn) { midBtn.className = 'hard-pill' + (state.hardNoMidRange ? ' active' : ''); }
+  var slVaBtn = document.getElementById('hfSlVaBtn'); if (slVaBtn) { slVaBtn.className = 'hard-pill' + (state.hardNoSlInVA ? ' active' : ''); }
+  var barBtn = document.getElementById('hfBarBtn'); if (barBtn) { barBtn.className = 'hard-pill' + (state.hardNoBarrier ? ' active' : ''); }
   var hcBtn = document.getElementById('hfHighCorrBtn');
   if (hcBtn) { hcBtn.className = 'hard-pill' + (state.hardHighCorr ? ' active' : ''); }
   var tfBtns = document.querySelectorAll('#homeTfGroup .tf-btn');
@@ -4341,17 +4341,23 @@ function initEvents() {
     savePersistedState(); renderHome();
   });
   bindClick('resetSigInclBtn', function() { state.excludedSignals = {}; savePersistedState(); renderHome(); });
-  document.getElementById('sigFilterRow').onclick = function(e) {
-    var b = e.target.closest ? e.target.closest('.sig-filter-pill[data-sfilt]') : null;
-    if (b) { state.signalFilterMode = b.getAttribute('data-sfilt'); savePersistedState(); renderHome(); }
-  };
-  document.getElementById('customSigChips').onclick = function(e) {
-    var c = e.target.closest ? e.target.closest('.sig-chip[data-sig-name]') : null;
-    if (!c) { return; }
-    var nm = c.getAttribute('data-sig-name');
-    if (state.excludedSignals[nm]) { delete state.excludedSignals[nm]; } else { state.excludedSignals[nm] = 1; }
-    savePersistedState(); renderHome();
-  };
+  var sigFilterRowEl = document.getElementById('sigFilterRow');
+  if (sigFilterRowEl) {
+    sigFilterRowEl.onclick = function(e) {
+      var b = e.target.closest ? e.target.closest('.sig-filter-pill[data-sfilt]') : null;
+      if (b) { state.signalFilterMode = b.getAttribute('data-sfilt'); savePersistedState(); renderHome(); }
+    };
+  }
+  var customSigChipsEl = document.getElementById('customSigChips');
+  if (customSigChipsEl) {
+    customSigChipsEl.onclick = function(e) {
+      var c = e.target.closest ? e.target.closest('.sig-chip[data-sig-name]') : null;
+      if (!c) { return; }
+      var nm = c.getAttribute('data-sig-name');
+      if (state.excludedSignals[nm]) { delete state.excludedSignals[nm]; } else { state.excludedSignals[nm] = 1; }
+      savePersistedState(); renderHome();
+    };
+  }
   document.getElementById('marketModeRow').onclick = function(e) {
     var b = e.target.closest ? e.target.closest('.market-pill[data-mmode]') : null;
     if (b) { switchMarketMode(b.getAttribute('data-mmode')); }
