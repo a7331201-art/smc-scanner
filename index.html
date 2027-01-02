@@ -165,7 +165,7 @@
     padding: 6px 10px 0;
   }
   .hard-pill {
-    flex: 1 1 0; min-width: 0; font-size: 10px; padding: 4px 3px; text-align: center;
+    flex: 1 1 auto; min-width: 0; font-size: 10px; padding: 5px 8px; text-align: center;
     white-space: nowrap; border-radius: 7px; background: #111a2b; border: 1px solid #1f2d45;
     color: #8aa0be; font-weight: 600;
   }
@@ -776,6 +776,15 @@
         <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#6ee7b7;margin:0;cursor:pointer;">
           <input type="checkbox" id="btHighCorr" style="width:auto;margin:0;"> 只留高度(BTC≥0.70)
         </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#fcd34d;margin:0;cursor:pointer;">
+          <input type="checkbox" id="btResonance" style="width:auto;margin:0;"> 只留共振(≥2訊號)
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#93c5fd;margin:0;cursor:pointer;">
+          <input type="checkbox" id="btPoiDual" style="width:auto;margin:0;"> 只留OB+FVG雙重疊
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#5eead4;margin:0;cursor:pointer;">
+          <input type="checkbox" id="btOfAlign" style="width:auto;margin:0;"> OF力道同向
+        </label>
       </div>
       <button type="button" class="btn-primary" id="btRunBtn" style="width:100%;padding:7px;">開始回測 (套用目前濾網/防禦模式)</button>
       <div id="btStatus" style="font-size:10px;color:#8aa0be;margin-top:5px;">將沿用目前設定的 VP、TP2、貼身/波段、硬結構過濾、高度(BTC≥0.70)與自訂訊號排除。</div>
@@ -1012,7 +1021,8 @@ function defaultState() {
     labelMode: 'trend', showOB: true, showFVG: true, showSessions: true,
     showPlanBox: true, defenseMode: 'tight', conflFilter: 'strict4',
     signalFilterMode: 'all', excludedSignals: {}, lbAlign: 'all',
-    marketMode: 'crypto', hardNoMidRange: false, hardNoSlInVA: false, hardNoBarrier: false, hardWr50: true, hardNoWideSl: true, hardNoHighFee: true, hardHighCorr: false
+    marketMode: 'crypto', hardNoMidRange: false, hardNoSlInVA: false, hardNoBarrier: false, hardWr50: true, hardNoWideSl: true, hardNoHighFee: true, hardHighCorr: false,
+    btResonance: false, btPoiDual: false, btOfAlign: false
   };
 }
 function defaultLedger() {
@@ -1052,6 +1062,9 @@ function mergeStateObject(base, src) {
   if (typeof src.hardNoWideSl === 'boolean') { base.hardNoWideSl = src.hardNoWideSl; }
   if (typeof src.hardNoHighFee === 'boolean') { base.hardNoHighFee = src.hardNoHighFee; }
   if (typeof src.hardHighCorr === 'boolean') { base.hardHighCorr = src.hardHighCorr; }
+  if (typeof src.btResonance === 'boolean') { base.btResonance = src.btResonance; }
+  if (typeof src.btPoiDual === 'boolean') { base.btPoiDual = src.btPoiDual; }
+  if (typeof src.btOfAlign === 'boolean') { base.btOfAlign = src.btOfAlign; }
   if (src.excludedSignals && typeof src.excludedSignals === 'object') {
     var exMap = {}, k;
     for (k in src.excludedSignals) {
@@ -3618,6 +3631,24 @@ function fetchBtSymbolsInBatches(syms, tf, fetchTotal, conc, onProgress) {
   }
   return runNextBatch();
 }
+function checkHistoricalOfAlign(bars, hasOF, idx, vpLen, dir) {
+  if (!hasOF || !bars || idx < 2) { return false; }
+  var i, r3Q = 0, r3B = 0;
+  for (i = Math.max(0, idx - 2); i <= idx; i++) {
+    r3Q += bars[i].qv || 0;
+    r3B += bars[i].tbq || 0;
+  }
+  var r3Ratio = r3Q > 0 ? (r3B / r3Q) : 0.5;
+  var r3Ok = dir === 1 ? (r3Ratio >= 0.53) : (r3Ratio <= 0.47);
+  if (!r3Ok) { return false; }
+  var start = Math.max(0, idx - vpLen + 1), cvd = 0, absQ = 0;
+  for (i = start; i <= idx; i++) {
+    cvd += bars[i].deltaQ || 0;
+    absQ += bars[i].qv || 0;
+  }
+  if (absQ <= 0) { return false; }
+  return dir === 1 ? (cvd > absQ * 0.01) : (cvd < -absQ * 0.01);
+}
 function runAppBacktest() {
   var btn = document.getElementById('btRunBtn'), stEl = document.getElementById('btStatus');
   var scope = document.getElementById('btScope').value;
@@ -3630,6 +3661,12 @@ function runAppBacktest() {
   var trendOnly = document.getElementById('btTrendOnly').checked;
   var noTimeout = document.getElementById('btNoTimeout') ? document.getElementById('btNoTimeout').checked : false;
   var useHighCorr = document.getElementById('btHighCorr') ? document.getElementById('btHighCorr').checked : !!state.hardHighCorr;
+  var useResonance = document.getElementById('btResonance') ? document.getElementById('btResonance').checked : false;
+  var usePoiDual = document.getElementById('btPoiDual') ? document.getElementById('btPoiDual').checked : false;
+  var useOfAlign = document.getElementById('btOfAlign') ? document.getElementById('btOfAlign').checked : false;
+  state.btResonance = useResonance;
+  state.btPoiDual = usePoiDual;
+  state.btOfAlign = useOfAlign;
   state.hardHighCorr = useHighCorr;
   savePersistedState();
   renderHome();
@@ -3687,6 +3724,9 @@ function runAppBacktest() {
         if (!isSignalAllowedByFilter(sg.name)) { continue; }
         var isTr = (sg.dir === (sg.trendAtBar !== undefined ? sg.trendAtBar : an.trend));
         if (trendOnly && !isTr) { continue; }
+        if (useResonance && !sg.resonance) { continue; }
+        if (usePoiDual && sg.poiTag !== 'OB+FVG') { continue; }
+        if (useOfAlign && !checkHistoricalOfAlign(bars, d.hasOF, sg.idx, state.vpLen, sg.dir)) { continue; }
         var crAt = null;
         if (sym !== 'BTCUSDT' && btcCloseMapBt) {
           crAt = calcBtcCorrelationAt(bars, btcCloseMapBt, sg.idx, 50, tf);
@@ -3820,6 +3860,12 @@ function openBtModal() {
   if (tfEl && (state.timeframe === '1H' || state.timeframe === '15m' || state.timeframe === '4H')) { tfEl.value = state.timeframe; }
   var hcEl = document.getElementById('btHighCorr');
   if (hcEl) { hcEl.checked = !!state.hardHighCorr; }
+  var resEl = document.getElementById('btResonance');
+  if (resEl) { resEl.checked = !!state.btResonance; }
+  var poiEl = document.getElementById('btPoiDual');
+  if (poiEl) { poiEl.checked = !!state.btPoiDual; }
+  var ofEl = document.getElementById('btOfAlign');
+  if (ofEl) { ofEl.checked = !!state.btOfAlign; }
   syncBtDaysUI();
   document.getElementById('btModal').className = 'modal-bg open';
 }
