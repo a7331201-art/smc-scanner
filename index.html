@@ -773,9 +773,12 @@
         <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#fcd34d;margin:0;cursor:pointer;">
           <input type="checkbox" id="btNoTimeout" style="width:auto;margin:0;"> 不限超時(只看TP/SL)
         </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#6ee7b7;margin:0;cursor:pointer;">
+          <input type="checkbox" id="btHighCorr" style="width:auto;margin:0;"> 只留高度(BTC≥0.70)
+        </label>
       </div>
       <button type="button" class="btn-primary" id="btRunBtn" style="width:100%;padding:7px;">開始回測 (套用目前濾網/防禦模式)</button>
-      <div id="btStatus" style="font-size:10px;color:#8aa0be;margin-top:5px;">將沿用目前設定的 VP、TP2、貼身/波段、硬結構過濾與自訂訊號排除。</div>
+      <div id="btStatus" style="font-size:10px;color:#8aa0be;margin-top:5px;">將沿用目前設定的 VP、TP2、貼身/波段、硬結構過濾、高度(BTC≥0.70)與自訂訊號排除。</div>
     </div>
 
     <div class="grid-2" id="btKpiGrid" style="margin-top:8px;"></div>
@@ -3626,6 +3629,10 @@ function runAppBacktest() {
   var useBe = document.getElementById('btUseBe').checked;
   var trendOnly = document.getElementById('btTrendOnly').checked;
   var noTimeout = document.getElementById('btNoTimeout') ? document.getElementById('btNoTimeout').checked : false;
+  var useHighCorr = document.getElementById('btHighCorr') ? document.getElementById('btHighCorr').checked : !!state.hardHighCorr;
+  state.hardHighCorr = useHighCorr;
+  savePersistedState();
+  renderHome();
   var barsNeed = getBtBarsNeed(tf, days);
   var warmup = Math.min(300, Math.max(60, state.vpLen));
   var fetchTotal = barsNeed + warmup;
@@ -3646,7 +3653,7 @@ function runAppBacktest() {
   }
   if (syms.length === 0) { syms = ['BTCUSDT']; }
   var fetchSyms = syms.slice();
-  if (state.hardHighCorr && fetchSyms.indexOf('BTCUSDT') < 0) {
+  if (fetchSyms.indexOf('BTCUSDT') < 0) {
     fetchSyms.push('BTCUSDT');
   }
   btn.disabled = true; btn.textContent = '回測計算中...';
@@ -3680,8 +3687,11 @@ function runAppBacktest() {
         if (!isSignalAllowedByFilter(sg.name)) { continue; }
         var isTr = (sg.dir === (sg.trendAtBar !== undefined ? sg.trendAtBar : an.trend));
         if (trendOnly && !isTr) { continue; }
-        if (state.hardHighCorr && sym !== 'BTCUSDT' && btcCloseMapBt) {
-          var crAt = calcBtcCorrelationAt(bars, btcCloseMapBt, sg.idx, 50, tf);
+        var crAt = null;
+        if (sym !== 'BTCUSDT' && btcCloseMapBt) {
+          crAt = calcBtcCorrelationAt(bars, btcCloseMapBt, sg.idx, 50, tf);
+        }
+        if (useHighCorr && sym !== 'BTCUSDT' && btcCloseMapBt) {
           if (crAt === null || crAt < 0.70) { corrSkipped++; continue; }
         }
         var rp = buildEntryPlan(state.defenseMode, sg, bars, an.atr14, an.allObs, an.trend, sg.frvpAtBar || an.frvp, an.allFvgs);
@@ -3714,7 +3724,8 @@ function runAppBacktest() {
         allEvents.push({
           sym: sym, tf: tf, time: sg.time, dir: sg.dir, name: sg.name,
           status: st, rawR: rVal, feeR: feeR, netR: netR, barsHeld: barsHeld,
-          entry: rp.entry, sl: rp.sl, tp1: rp.tp1, tp2: rp.tp2, isCounter: !isTr
+          entry: rp.entry, sl: rp.sl, tp1: rp.tp1, tp2: rp.tp2, isCounter: !isTr,
+          corr: crAt
         });
       }
     }
@@ -3773,9 +3784,18 @@ function runAppBacktest() {
       else { stLbl = 'SL(-1.00R)'; }
       var pCls = tr.pnlU >= 0 ? 'text-em' : 'text-rd';
       var dTag = tr.dir === 1 ? '<span class="tag tag-bull">多</span>' : '<span class="tag tag-bear">空</span>';
+      var cTag = '';
+      if (tr.sym === 'BTCUSDT') { cTag = ' <span class="tag tag-blue">基準</span>'; }
+      else if (tr.corr !== null && isFinite(tr.corr)) {
+        cTag = tr.corr >= 0.70
+          ? (' <span class="tag tag-bull">高度 ' + tr.corr.toFixed(2) + '</span>')
+          : (tr.corr < 0.40
+            ? (' <span class="tag tag-amber">獨立 ' + tr.corr.toFixed(2) + '</span>')
+            : (' <span class="tag tag-muted">中度 ' + tr.corr.toFixed(2) + '</span>'));
+      }
       lh += '<div class="bt-row" data-bt-sym="' + tr.sym + '">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">' +
-          '<span><strong>' + tr.sym + '</strong> ' + dTag + ' <span class="tag tag-muted">' + tr.name + '</span></span>' +
+          '<span><strong>' + tr.sym + '</strong> ' + dTag + ' <span class="tag tag-muted">' + tr.name + '</span>' + cTag + '</span>' +
           '<span class="mono ' + pCls + '"><b>' + (tr.pnlU >= 0 ? '+' : '') + tr.pnlU.toFixed(2) + 'U</b> (' + fmtR(tr.netR) + ')</span>' +
         '</div>' +
         '<div style="display:flex;justify-content:space-between;margin-top:3px;font-size:9.5px;color:#8aa0be;" class="mono">' +
@@ -3785,7 +3805,7 @@ function runAppBacktest() {
     }
     document.getElementById('btTradeList').innerHTML = lh || '<div class="text-muted" style="font-size:11px;padding:8px;text-align:center;">此條件在近 ' + days + ' 天無已結算訊號。</div>';
     stEl.textContent = '完成！近 ' + days + ' 天 · 已回測 ' + okCoins + ' 檔' + (shortCoins > 0 ? ('（' + shortCoins + ' 檔歷史不足 ' + days + ' 天）') : '') +
-      (state.hardHighCorr ? (' · 高度濾掉 ' + corrSkipped + ' 筆') : '') +
+      (useHighCorr ? (' · 高度濾掉 ' + corrSkipped + ' 筆') : '') +
       ' · 週期 ' + tf + ' · 防:' + (state.defenseMode === 'swing' ? '波段' : '貼身') + ' · TP2:' + tp2Mult + 'R · VP:' + state.vpLen;
     btn.disabled = false; btn.textContent = '開始回測 (套用目前濾網/防禦模式)';
   }, function(err) {
@@ -3798,6 +3818,8 @@ function openBtModal() {
   if (symEl && currentSymbol) { symEl.value = currentSymbol; }
   var tfEl = document.getElementById('btTf');
   if (tfEl && (state.timeframe === '1H' || state.timeframe === '15m' || state.timeframe === '4H')) { tfEl.value = state.timeframe; }
+  var hcEl = document.getElementById('btHighCorr');
+  if (hcEl) { hcEl.checked = !!state.hardHighCorr; }
   syncBtDaysUI();
   document.getElementById('btModal').className = 'modal-bg open';
 }
