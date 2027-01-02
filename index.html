@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SMC V6.4 永續極簡版 - 折疊篩選抽屜預覽</title>
+  <title>SMC V6.4 永續極簡版 - 極簡3開關 &amp; 折疊抽屜</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -16,7 +16,6 @@
 
     .hidden { display: none !important; }
 
-    /* 預覽容器（模擬手機寬度） */
     .app-wrap {
       max-width: 440px;
       margin: 0 auto;
@@ -38,43 +37,6 @@
       margin-left: 6px;
     }
 
-    .demo-status {
-      background: #0f172a;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 12px;
-      font-size: 12px;
-      line-height: 1.6;
-      color: #94a3b8;
-    }
-    .demo-status strong { color: #f1f5f9; }
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
-    }
-    .pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      background: #1e293b;
-      color: #cbd5e1;
-      border: 1px solid #334155;
-    }
-    .pill.amber {
-      background: rgba(245, 158, 11, 0.14);
-      border-color: #f59e0b;
-      color: #fbbf24;
-    }
-    .pill.red {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: #ef4444;
-      color: #f87171;
-    }
-
     /* ===========================
        常駐單行工具列
        =========================== */
@@ -83,7 +45,7 @@
       align-items: center;
       gap: 6px;
       padding: 6px 0;
-      margin: 4px 0 8px;
+      margin: 4px 0 10px;
     }
 
     .smc-seg {
@@ -143,6 +105,171 @@
       font-size: 11px;
       line-height: 16px;
       text-align: center;
+    }
+
+    /* ===========================
+       回測設定區（極簡 3 開關）
+       =========================== */
+    .bt-card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .bt-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 10px;
+    }
+    .bt-meta {
+      font-size: 11px;
+      font-weight: 500;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+
+    .bt-core-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .bt-core-btn {
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .bt-core-btn.active {
+      background: rgba(37, 99, 235, 0.18);
+      border-color: #3b82f6;
+      color: #93c5fd;
+    }
+
+    .bt-core-btn .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #475569;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .bt-core-btn.active .dot {
+      background: #38bdf8;
+    }
+
+    .bt-adv {
+      border-top: 1px dashed #1e293b;
+      padding-top: 8px;
+      margin-top: 4px;
+    }
+    .bt-adv summary {
+      font-size: 11px;
+      color: #94a3b8;
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+    }
+    .bt-adv summary::-webkit-details-marker { display: none; }
+    .bt-adv summary::before { content: "▸ "; color: #64748b; }
+    .bt-adv[open] summary::before { content: "▾ "; }
+
+    .bt-adv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .bt-adv-sw {
+      background: #111827;
+      color: #64748b;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 11px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .bt-adv-sw.active {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: #10b981;
+      color: #34d399;
+      font-weight: 600;
+    }
+
+    .bt-run-btn {
+      width: 100%;
+      margin-top: 12px;
+      background: #2563eb;
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bt-run-btn:active { transform: scale(0.99); }
+
+    /* 即時狀態預覽卡 */
+    .demo-status {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #94a3b8;
+    }
+    .demo-status strong { color: #f1f5f9; }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+    }
+    .pill.blue {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+    .pill.amber {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: #f59e0b;
+      color: #fbbf24;
+    }
+    .pill.red {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: #ef4444;
+      color: #f87171;
     }
 
     /* ===========================
@@ -209,13 +336,8 @@
       list-style: none;
     }
     .smc-details summary::-webkit-details-marker { display: none; }
-    .smc-details summary::before {
-      content: "▸ ";
-      color: #64748b;
-    }
-    .smc-details[open] summary::before {
-      content: "▾ ";
-    }
+    .smc-details summary::before { content: "▸ "; color: #64748b; }
+    .smc-details[open] summary::before { content: "▾ "; }
 
     .smc-sub-title {
       color: #94a3b8;
@@ -247,12 +369,6 @@
       padding: 9px 8px;
       text-align: center;
       cursor: pointer;
-    }
-
-    .smc-preset-btn:active,
-    .smc-sw:active,
-    .smc-sig:active {
-      transform: scale(0.98);
     }
 
     .smc-sw.active {
@@ -319,7 +435,7 @@
 <body>
   <div class="app-wrap">
     <div class="demo-header">
-      <div>● SMC V6.4 永續極簡版 <span class="ver">精簡抽屜預覽</span></div>
+      <div>● SMC V6.4 永續極簡版 <span class="ver">V19.0 精簡預設</span></div>
     </div>
 
     <!-- 主畫面常駐單行工具列 -->
@@ -337,10 +453,44 @@
       </button>
     </div>
 
-    <!-- 即時狀態預覽卡（整合進主頁時可移除） -->
+    <!-- 回測設定區：極簡 3 開關（預設全開） -->
+    <section class="bt-card" aria-label="回測核心設定">
+      <div class="bt-title">
+        <span>60天回測核心設定</span>
+        <span class="bt-meta">1H · 防:波段 · 固定2%</span>
+      </div>
+
+      <div class="bt-core-row">
+        <button class="bt-core-btn active" data-bt="ofAlign">
+          <span class="dot"></span>OF力道同向
+        </button>
+        <button class="bt-core-btn active" data-bt="trendOnly">
+          <span class="dot"></span>僅順勢訊號
+        </button>
+        <button class="bt-core-btn active" data-bt="be1R">
+          <span class="dot"></span>1.0R保本
+        </button>
+      </div>
+
+      <!-- 其他次要回測開關預設折疊 -->
+      <details class="bt-adv">
+        <summary>進階回測選項（預設已收合）</summary>
+        <div class="bt-adv-grid">
+          <button class="bt-adv-sw active" data-bt-adv="noTimeout">不限超時(只看TP/SL)</button>
+          <button class="bt-adv-sw" data-bt-adv="highCorr">只留高度(BTC≥0.70)</button>
+          <button class="bt-adv-sw" data-bt-adv="multiConf">只留共振(≥2訊號)</button>
+          <button class="bt-adv-sw" data-bt-adv="obFvgDouble">只留OB+FVG雙重疊</button>
+        </div>
+      </details>
+
+      <button id="btnRunBacktest" class="bt-run-btn">開始回測（套用目前設定）</button>
+    </section>
+
+    <!-- 即時狀態預覽卡（整合進主程式時可移除） -->
     <div class="demo-status" id="statusPanel">
-      <div><strong>目前模式：</strong><span id="stMode">全部</span> ｜ <strong>只留前3多：</strong><span id="stTop3">關</span></div>
-      <div style="margin-top:6px;"><strong>啟用風控：</strong><div class="pill-row" id="stFilters"></div></div>
+      <div><strong>主畫面模式：</strong><span id="stMode">全部</span> ｜ <strong>只留前3多：</strong><span id="stTop3">關</span></div>
+      <div style="margin-top:6px;"><strong>回測啟用開關：</strong><div class="pill-row" id="stBt"></div></div>
+      <div style="margin-top:6px;"><strong>風控過濾：</strong><div class="pill-row" id="stFilters"></div></div>
       <div style="margin-top:6px;"><strong>已排除訊號：</strong><div class="pill-row" id="stExcluded"></div></div>
     </div>
   </div>
@@ -425,6 +575,7 @@
 
       const stMode = document.getElementById('stMode');
       const stTop3 = document.getElementById('stTop3');
+      const stBt = document.getElementById('stBt');
       const stFilters = document.getElementById('stFilters');
       const stExcluded = document.getElementById('stExcluded');
 
@@ -450,6 +601,13 @@
         stMode.textContent = activeModeBtn ? activeModeBtn.textContent : '全部';
         stTop3.textContent = document.getElementById('btnTop3Long').classList.contains('active') ? '開' : '關';
 
+        const activeBtCore = Array.from(document.querySelectorAll('.bt-core-btn.active')).map(b => b.textContent.trim());
+        const activeBtAdv = Array.from(document.querySelectorAll('.bt-adv-sw.active')).map(b => b.textContent.trim());
+        const allBt = activeBtCore.concat(activeBtAdv);
+        stBt.innerHTML = allBt.length
+          ? allBt.map(t => `<span class="pill blue">${t}</span>`).join('')
+          : '<span class="pill">無</span>';
+
         stFilters.innerHTML = activeFilterBtns.length
           ? activeFilterBtns.map(b => `<span class="pill amber">${b.textContent}</span>`).join('')
           : '<span class="pill">無</span>';
@@ -459,12 +617,12 @@
           : '<span class="pill">無</span>';
       };
 
-      // 開關抽屜
+      // 抽屜開關
       document.getElementById('btnOpenFilter').addEventListener('click', openDrawer);
       document.getElementById('btnCloseFilter').addEventListener('click', closeDrawer);
       backdrop.addEventListener('click', closeDrawer);
 
-      // 常駐分段切換
+      // 主畫面分段切換
       document.querySelectorAll('.smc-seg-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.smc-seg-btn').forEach(b => b.classList.remove('active'));
@@ -479,6 +637,34 @@
         e.currentTarget.classList.toggle('active');
         renderStatus();
         // TODO: 對應呼叫原本的篩選刷新
+      });
+
+      // 回測極簡 3 開關 & 進階折疊開關
+      document.querySelectorAll('.bt-core-btn, .bt-adv-sw').forEach(btn => {
+        btn.addEventListener('click', () => {
+          btn.classList.toggle('active');
+          renderStatus();
+        });
+      });
+
+      // 開始回測按鈕
+      document.getElementById('btnRunBacktest').addEventListener('click', () => {
+        const config = {
+          timeframe: '1H',
+          defense: 'swing',
+          riskPct: 2,
+          ofAlign: document.querySelector('[data-bt="ofAlign"]').classList.contains('active'),
+          trendOnly: document.querySelector('[data-bt="trendOnly"]').classList.contains('active'),
+          be1R: document.querySelector('[data-bt="be1R"]').classList.contains('active'),
+          noTimeout: document.querySelector('[data-bt-adv="noTimeout"]').classList.contains('active'),
+          highCorr: document.querySelector('[data-bt-adv="highCorr"]').classList.contains('active'),
+          multiConf: document.querySelector('[data-bt-adv="multiConf"]').classList.contains('active'),
+          obFvgDouble: document.querySelector('[data-bt-adv="obFvgDouble"]').classList.contains('active'),
+        };
+        // TODO: 將 config 傳入你原本的 runBacktest(config)
+        console.log('Backtest Config:', config);
+        alert('已套用回測設定：
+' + JSON.stringify(config, null, 2));
       });
 
       // 風控開關與訊號標籤切換
