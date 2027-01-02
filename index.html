@@ -482,272 +482,6 @@
     padding: 6px 8px; margin-bottom: 5px; font-size: 10.5px; cursor: pointer;
   }
   .bt-row:active { background: rgba(59,130,246,0.2); }
-
-/* === V19.1 精簡工具列 + 底部滑出抽屜 + 回測極簡3開關 === */
-.hidden { display: none !important; }
-.smc-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 0;
-  margin: 4px 0 6px;
-}
-.smc-seg {
-  display: flex;
-  background: #0f172a;
-  border: 1px solid #263248;
-  border-radius: 10px;
-  padding: 2px;
-  flex: 1;
-  min-width: 0;
-}
-.smc-seg-btn {
-  flex: 1;
-  background: transparent;
-  color: #94a3b8;
-  border: 0;
-  border-radius: 8px;
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 6px 4px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.smc-seg-btn.active {
-  background: #1e293b;
-  color: #38bdf8;
-}
-.smc-chip-toggle,
-.smc-filter-trigger {
-  background: #111827;
-  color: #cbd5e1;
-  border: 1px solid #263248;
-  border-radius: 10px;
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 6px 9px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.smc-chip-toggle.active {
-  border-color: #eab308;
-  color: #facc15;
-  background: rgba(234, 179, 8, 0.12);
-}
-.smc-badge {
-  display: inline-block;
-  min-width: 16px;
-  padding: 0 5px;
-  margin-left: 2px;
-  border-radius: 999px;
-  background: #0ea5e9;
-  color: #fff;
-  font-size: 10.5px;
-  line-height: 16px;
-  text-align: center;
-}
-.smc-backdrop {
-  position: fixed;
-  top: 0; right: 0; bottom: 0; left: 0;
-  background: rgba(2, 6, 23, 0.65);
-  z-index: 900;
-}
-.smc-drawer {
-  position: fixed;
-  left: 0; right: 0; bottom: 0;
-  max-width: 480px;
-  margin: 0 auto;
-  max-height: 82vh;
-  background: #0f172a;
-  border-top: 1px solid #334155;
-  border-radius: 16px 16px 0 0;
-  display: flex;
-  flex-direction: column;
-  z-index: 901;
-  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
-}
-.smc-drawer-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 16px;
-  border-bottom: 1px solid #1e293b;
-  color: #f1f5f9;
-  font-size: 13.5px;
-  font-weight: 700;
-}
-.smc-icon-btn {
-  background: transparent;
-  border: 0;
-  color: #94a3b8;
-  font-size: 16px;
-  padding: 4px 8px;
-  cursor: pointer;
-}
-.smc-drawer-body {
-  padding: 12px 16px;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-.smc-section { margin-bottom: 14px; }
-.smc-section-title {
-  color: #e2e8f0;
-  font-size: 12px;
-  font-weight: 700;
-  margin-bottom: 8px;
-  cursor: pointer;
-  list-style: none;
-}
-.smc-details summary::-webkit-details-marker { display: none; }
-.smc-details summary::before { content: "▸ "; color: #64748b; }
-.smc-details[open] summary::before { content: "▾ "; }
-.smc-sub-title {
-  color: #94a3b8;
-  font-size: 11px;
-  margin: 10px 0 6px;
-}
-.smc-muted { color: #64748b; font-weight: 400; }
-.smc-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.smc-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.smc-preset-btn,
-.smc-sw {
-  background: #1e293b;
-  color: #cbd5e1;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  font-size: 12px;
-  padding: 8px 6px;
-  text-align: center;
-  cursor: pointer;
-}
-.smc-sw.active {
-  background: rgba(245, 158, 11, 0.14);
-  border-color: #f59e0b;
-  color: #fbbf24;
-  font-weight: 600;
-}
-.smc-tag-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
-.smc-sig {
-  background: #1e293b;
-  color: #64748b;
-  border: 1px solid #334155;
-  border-radius: 999px;
-  font-size: 11.5px;
-  padding: 5px 10px;
-  cursor: pointer;
-}
-.smc-sig.on {
-  background: rgba(16, 185, 129, 0.14);
-  border-color: #10b981;
-  color: #34d399;
-}
-.smc-drawer-footer {
-  display: flex;
-  gap: 10px;
-  padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
-  border-top: 1px solid #1e293b;
-  background: #0f172a;
-}
-.smc-btn-ghost {
-  flex: 1;
-  background: #1e293b;
-  color: #cbd5e1;
-  border: 1px solid #334155;
-  border-radius: 10px;
-  padding: 9px;
-  font-size: 12.5px;
-  cursor: pointer;
-}
-.smc-btn-primary {
-  flex: 1.6;
-  background: #2563eb;
-  color: #fff;
-  border: 0;
-  border-radius: 10px;
-  padding: 9px;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.bt-meta-pill {
-  display: inline-block;
-  font-size: 10.5px;
-  font-weight: 600;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  border-radius: 999px;
-  padding: 2px 8px;
-}
-.bt-core-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin: 8px 0 6px;
-}
-.bt-core-btn {
-  background: #1e293b;
-  color: #94a3b8;
-  border: 1px solid #334155;
-  border-radius: 9px;
-  padding: 8px 4px;
-  font-size: 11px;
-  font-weight: 600;
-  text-align: center;
-  cursor: pointer;
-}
-.bt-core-btn.active {
-  background: rgba(37, 99, 235, 0.2);
-  border-color: #3b82f6;
-  color: #93c5fd;
-}
-.bt-core-btn .dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #475569;
-  margin-right: 4px;
-  vertical-align: middle;
-}
-.bt-core-btn.active .dot { background: #38bdf8; }
-.bt-adv {
-  border-top: 1px dashed #1e293b;
-  padding-top: 6px;
-  margin: 4px 0 8px;
-}
-.bt-adv summary {
-  font-size: 10.5px;
-  color: #94a3b8;
-  cursor: pointer;
-  list-style: none;
-}
-.bt-adv summary::-webkit-details-marker { display: none; }
-.bt-adv summary::before { content: "▸ "; color: #64748b; }
-.bt-adv[open] summary::before { content: "▾ "; }
-.bt-adv-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
-  margin-top: 6px;
-}
-.bt-adv-sw {
-  background: #111827;
-  color: #64748b;
-  border: 1px solid #1e293b;
-  border-radius: 8px;
-  padding: 6px 6px;
-  font-size: 10.5px;
-  text-align: center;
-  cursor: pointer;
-}
-.bt-adv-sw.active {
-  background: rgba(16, 185, 129, 0.14);
-  border-color: #10b981;
-  color: #34d399;
-  font-weight: 600;
-}
-
 </style>
 </head>
 <body>
@@ -821,14 +555,33 @@
     <button type="button" class="sub-chip" data-confl="near3" id="conflNearBtn">含接近 3/4</button>
   </div>
 
-  <div class="smc-toolbar" id="smcToolbar">
-    <div class="smc-seg" role="group" aria-label="訊號模式">
-      <button type="button" class="smc-seg-btn active" data-mode="all" id="tbModeAll">全部</button>
-      <button type="button" class="smc-seg-btn" data-mode="boundary" id="tbModeBoundary">邊界</button>
-      <button type="button" class="smc-seg-btn" data-mode="custom" id="tbModeCustom">自訂</button>
+  <div class="sig-filter-row" id="sigFilterRow">
+    <button type="button" class="sig-filter-pill active" data-sfilt="all" id="sfAllBtn">全部訊號</button>
+    <button type="button" class="sig-filter-pill" data-sfilt="momentum" id="sfMomentumBtn">動能趨勢</button>
+    <button type="button" class="sig-filter-pill" data-sfilt="boundary" id="sfBoundaryBtn">邊界(VAL·VAH)</button>
+    <button type="button" class="sig-filter-pill" data-sfilt="custom" id="sfCustomBtn">自訂排除</button>
+    <button type="button" class="sig-filter-pill top3-btn" id="top3LongBtn">只留前3多</button>
+  </div>
+
+  <div class="hard-filter-row" id="hardFilterRow">
+    <button type="button" class="hard-pill active" id="hfWr50Btn">勝率≥50%</button>
+    <button type="button" class="hard-pill active" id="hfWideSlBtn">擋超遠SL</button>
+    <button type="button" class="hard-pill active" id="hfFeeBtn">擋高費窄SL</button>
+    <button type="button" class="hard-pill" id="hfMidBtn">擋中段</button>
+    <button type="button" class="hard-pill" id="hfSlVaBtn">擋箱內SL</button>
+    <button type="button" class="hard-pill" id="hfBarBtn">擋前擋阻力</button>
+    <button type="button" class="hard-pill" id="hfHighCorrBtn">只留高度</button>
+  </div>
+
+  <div class="custom-sig-box" id="customSigBox">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+      <span style="font-size:10.5px;color:#8aa0be;">點擊訊號標籤切換啟用 / 排除</span>
+      <div style="display:flex;gap:4px;">
+        <button type="button" class="sig-helper-btn" id="exclPocBreakBtn">排除POC+突破</button>
+        <button type="button" class="btn" id="resetSigInclBtn" style="padding:3px 7px;font-size:10px;">全開</button>
+      </div>
     </div>
-    <button type="button" class="smc-chip-toggle" id="top3LongBtn">只留前3多</button>
-    <button type="button" class="smc-filter-trigger" id="btnOpenFilter">篩選 <span id="filterBadge" class="smc-badge">1</span> ▾</button>
+    <div class="custom-sig-chips" id="customSigChips"></div>
   </div>
 
   <div class="agg-banner" id="aggBanner">
@@ -1010,32 +763,28 @@
           <option value="compound">隨淨值複利</option>
         </select></div>
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0 2px;">
-        <span style="font-size:10.5px;color:#cbd5e1;font-weight:700;">回測核心 3 開關</span>
-        <span class="bt-meta-pill" id="btMetaPill">1H · 防:貼身 · 固定2%</span>
-      </div>
-      <div class="bt-core-row" id="btCoreRow">
-        <button type="button" class="bt-core-btn active" data-bt-chk="btOfAlign"><span class="dot"></span>OF力道同向</button>
-        <button type="button" class="bt-core-btn" data-bt-chk="btTrendOnly"><span class="dot"></span>僅順勢訊號</button>
-        <button type="button" class="bt-core-btn" data-bt-chk="btUseBe"><span class="dot"></span>1.0R保本</button>
-      </div>
-      <details class="bt-adv" id="btAdvDetails">
-        <summary>進階回測選項（預設收合）</summary>
-        <div class="bt-adv-grid">
-          <button type="button" class="bt-adv-sw" data-bt-chk="btNoTimeout">不限超時(只看TP/SL)</button>
-          <button type="button" class="bt-adv-sw active" data-bt-chk="btHighCorr">只留高度(BTC≥0.70)</button>
-          <button type="button" class="bt-adv-sw" data-bt-chk="btResonance">只留共振(≥2訊號)</button>
-          <button type="button" class="bt-adv-sw" data-bt-chk="btPoiDual">只留OB+FVG雙重疊</button>
-        </div>
-      </details>
-      <div style="display:none;">
-        <input type="checkbox" id="btUseBe">
-        <input type="checkbox" id="btTrendOnly">
-        <input type="checkbox" id="btNoTimeout">
-        <input type="checkbox" id="btHighCorr" checked>
-        <input type="checkbox" id="btResonance">
-        <input type="checkbox" id="btPoiDual">
-        <input type="checkbox" id="btOfAlign" checked>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:6px 0;">
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#cbd5e1;margin:0;cursor:pointer;">
+          <input type="checkbox" id="btUseBe" checked style="width:auto;margin:0;"> 1.0R 觸發移動保本
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#cbd5e1;margin:0;cursor:pointer;">
+          <input type="checkbox" id="btTrendOnly" style="width:auto;margin:0;"> 僅順勢訊號
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#fcd34d;margin:0;cursor:pointer;">
+          <input type="checkbox" id="btNoTimeout" style="width:auto;margin:0;"> 不限超時(只看TP/SL)
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#6ee7b7;margin:0;cursor:pointer;">
+          <input type="checkbox" id="btHighCorr" style="width:auto;margin:0;"> 只留高度(BTC≥0.70)
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#fcd34d;margin:0;cursor:pointer;">
+          <input type="checkbox" id="btResonance" style="width:auto;margin:0;"> 只留共振(≥2訊號)
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#93c5fd;margin:0;cursor:pointer;">
+          <input type="checkbox" id="btPoiDual" style="width:auto;margin:0;"> 只留OB+FVG雙重疊
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#5eead4;margin:0;cursor:pointer;">
+          <input type="checkbox" id="btOfAlign" style="width:auto;margin:0;"> OF力道同向
+        </label>
       </div>
       <button type="button" class="btn-primary" id="btRunBtn" style="width:100%;padding:7px;">開始回測 (套用目前濾網/防禦模式)</button>
       <div id="btStatus" style="font-size:10px;color:#8aa0be;margin-top:5px;">將沿用目前設定的 VP、TP2、貼身/波段、硬結構過濾、高度(BTC≥0.70)與自訂訊號排除。</div>
@@ -1163,63 +912,6 @@
   </div>
 </div>
 
-
-<div id="filterBackdrop" class="smc-backdrop hidden"></div>
-<aside id="filterDrawer" class="smc-drawer hidden" aria-label="進階篩選">
-  <div class="smc-drawer-header">
-    <span>篩選與訊號設定</span>
-    <button type="button" id="btnCloseFilter" class="smc-icon-btn" aria-label="關閉">✕</button>
-  </div>
-  <div class="smc-drawer-body">
-    <div class="smc-section">
-      <div class="smc-section-title">快捷預設</div>
-      <div class="smc-grid-3">
-        <button type="button" class="smc-preset-btn" data-preset="all">全開</button>
-        <button type="button" class="smc-preset-btn" data-preset="no_poc_brk">排除POC+突破</button>
-        <button type="button" class="smc-preset-btn" data-preset="momentum">動能趨勢</button>
-      </div>
-    </div>
-    <div class="smc-section">
-      <div class="smc-section-title">風控過濾</div>
-      <div class="smc-grid-2" id="drawerHardFilters">
-        <button type="button" class="smc-sw" data-hard="hardWr50">勝率≥50%</button>
-        <button type="button" class="smc-sw" data-hard="hardNoWideSl">擋超遠SL</button>
-        <button type="button" class="smc-sw" data-hard="hardNoHighFee">擋高費窄SL</button>
-        <button type="button" class="smc-sw" data-hard="hardNoMidRange">擋中段</button>
-        <button type="button" class="smc-sw" data-hard="hardNoSlInVA">擋箱內SL</button>
-        <button type="button" class="smc-sw" data-hard="hardNoBarrier">擋前擋阻力</button>
-        <button type="button" class="smc-sw" data-hard="hardHighCorr">只留高度</button>
-      </div>
-    </div>
-    <details class="smc-section smc-details" id="drawerSigDetails">
-      <summary class="smc-section-title">個別訊號開關 <span id="sigCountHint" class="smc-muted">(13/14)</span></summary>
-      <div class="smc-sub-title">邊界 / 反轉類</div>
-      <div class="smc-tag-wrap">
-        <button type="button" class="smc-sig" data-sig="VAH突破回踩多">VAH突破回踩多</button>
-        <button type="button" class="smc-sig" data-sig="VAL跌破反抽空">VAL跌破反抽空</button>
-        <button type="button" class="smc-sig" data-sig="VAL回踩多">VAL回踩多</button>
-        <button type="button" class="smc-sig" data-sig="VAH受阻空">VAH受阻空</button>
-        <button type="button" class="smc-sig" data-sig="掃低反轉多">掃低反轉多</button>
-        <button type="button" class="smc-sig" data-sig="掃高反轉空">掃高反轉空</button>
-        <button type="button" class="smc-sig" data-sig="假跌破收回多">假跌破收回多</button>
-        <button type="button" class="smc-sig" data-sig="假突破回落空">假突破回落空</button>
-      </div>
-      <div class="smc-sub-title">共振 / 中段 / 突破類</div>
-      <div class="smc-tag-wrap">
-        <button type="button" class="smc-sig" data-sig="OB/FVG共振多">OB/FVG共振多</button>
-        <button type="button" class="smc-sig" data-sig="OB/FVG共振空">OB/FVG共振空</button>
-        <button type="button" class="smc-sig" data-sig="POC回調多">POC回調多</button>
-        <button type="button" class="smc-sig" data-sig="POC反彈空">POC反彈空</button>
-        <button type="button" class="smc-sig" data-sig="突破多">突破多</button>
-        <button type="button" class="smc-sig" data-sig="跌破空">跌破空</button>
-      </div>
-    </details>
-  </div>
-  <div class="smc-drawer-footer">
-    <button type="button" id="btnResetFilter" class="smc-btn-ghost">重設為預設</button>
-    <button type="button" id="btnApplyFilter" class="smc-btn-primary">套用並收合</button>
-  </div>
-</aside>
 <script>
 window.__showDiag = function(msg) {
   try {
@@ -1328,9 +1020,9 @@ function defaultState() {
     watchlist: ['BTCUSDT', 'ETHUSDT'], timeframe: '1H', vpLen: 50, tp2R: 1.5,
     labelMode: 'trend', showOB: true, showFVG: true, showSessions: true,
     showPlanBox: true, defenseMode: 'tight', conflFilter: 'strict4',
-    signalFilterMode: 'all', excludedSignals: { '突破多': 1 }, lbAlign: 'all',
-    marketMode: 'crypto', hardNoMidRange: false, hardNoSlInVA: false, hardNoBarrier: false, hardWr50: true, hardNoWideSl: true, hardNoHighFee: true, hardHighCorr: true,
-    btResonance: false, btPoiDual: false, btOfAlign: true
+    signalFilterMode: 'all', excludedSignals: {}, lbAlign: 'all',
+    marketMode: 'crypto', hardNoMidRange: false, hardNoSlInVA: false, hardNoBarrier: false, hardWr50: true, hardNoWideSl: true, hardNoHighFee: true, hardHighCorr: false,
+    btResonance: false, btPoiDual: false, btOfAlign: false
   };
 }
 function defaultLedger() {
@@ -2586,9 +2278,9 @@ function renderHome() {
   var wr50Btn = document.getElementById('hfWr50Btn'); if (wr50Btn) { wr50Btn.className = 'hard-pill' + (state.hardWr50 ? ' active' : ''); }
   var wslBtn = document.getElementById('hfWideSlBtn'); if (wslBtn) { wslBtn.className = 'hard-pill' + (state.hardNoWideSl ? ' active' : ''); }
   var feeBtn = document.getElementById('hfFeeBtn'); if (feeBtn) { feeBtn.className = 'hard-pill' + (state.hardNoHighFee ? ' active' : ''); }
-  var midBtn = document.getElementById('hfMidBtn'); if (midBtn) { midBtn.className = 'hard-pill' + (state.hardNoMidRange ? ' active' : ''); }
-  var slVaBtn = document.getElementById('hfSlVaBtn'); if (slVaBtn) { slVaBtn.className = 'hard-pill' + (state.hardNoSlInVA ? ' active' : ''); }
-  var barBtn = document.getElementById('hfBarBtn'); if (barBtn) { barBtn.className = 'hard-pill' + (state.hardNoBarrier ? ' active' : ''); }
+  document.getElementById('hfMidBtn').className = 'hard-pill' + (state.hardNoMidRange ? ' active' : '');
+  document.getElementById('hfSlVaBtn').className = 'hard-pill' + (state.hardNoSlInVA ? ' active' : '');
+  document.getElementById('hfBarBtn').className = 'hard-pill' + (state.hardNoBarrier ? ' active' : '');
   var hcBtn = document.getElementById('hfHighCorrBtn');
   if (hcBtn) { hcBtn.className = 'hard-pill' + (state.hardHighCorr ? ' active' : ''); }
   var tfBtns = document.querySelectorAll('#homeTfGroup .tf-btn');
@@ -3788,19 +3480,6 @@ function syncBtDaysUI() {
       sel.options[i].text = val + ' (' + getBtBarsNeed(val, btDays) + '根)';
     }
   }
-  syncBtMetaPill();
-}
-function syncBtMetaPill() {
-  var pill = document.getElementById('btMetaPill');
-  if (!pill) { return; }
-  var tfEl = document.getElementById('btTf');
-  var tfTxt = (tfEl && tfEl.value) ? tfEl.value : (state.timeframe || '1H');
-  var defTxt = state.defenseMode === 'tight' ? '貼身' : '波段';
-  var modeEl = document.getElementById('btMode');
-  var riskEl = document.getElementById('btRisk');
-  var rVal = riskEl ? (parseFloat(riskEl.value) || 2) : 2;
-  var mTxt = (modeEl && modeEl.value === 'compound') ? ('複利' + rVal + '%') : ('固定' + rVal + '%');
-  pill.textContent = tfTxt + ' · 防:' + defTxt + ' · ' + mTxt;
 }
 function dedupSortBars(rows) {
   rows.sort(function(a, b) { return a.t - b.t; });
@@ -4056,7 +3735,7 @@ function runAppBacktest() {
           if (crAt === null || crAt < 0.70) { corrSkipped++; continue; }
         }
         var rp = buildEntryPlan(state.defenseMode, sg, bars, an.atr14, an.allObs, an.trend, sg.frvpAtBar || an.frvp, an.allFvgs);
-        if (isBlockedByHardFilter(rp, tf)) { continue; }
+        if (isBlockedByHardFilter(rp)) { continue; }
         var ev = evaluateSignalOutcome(sg, bars, rp.sl, tf, noTimeout);
         var st = useBe ? ev.beStatus : ev.status;
         if (st === 'open' || st === 'open_tp1') {
@@ -4094,14 +3773,11 @@ function runAppBacktest() {
     var eq = cap, peak = cap, mdd = 0, wins = 0, netRSum = 0, fixedRisk = cap * (riskPct / 100);
     var eqPts = [{ t: 0, eq: cap }], maxLoss = 0, curLoss = 0, i;
     for (i = 0; i < allEvents.length; i++) {
-      if (eq <= 0) { break; }
       var e = allEvents[i];
       var riskU = mode === 'compound' ? (eq * (riskPct / 100)) : fixedRisk;
-      if (riskU <= 0) { break; }
       e.riskU = riskU;
       e.pnlU = riskU * e.netR;
       eq += e.pnlU;
-      if (eq < 0) { eq = 0; }
       e.eqAfter = eq;
       if (eq > peak) { peak = eq; }
       var dd = peak > 0 ? ((peak - eq) / peak) * 100 : 0;
@@ -4190,7 +3866,6 @@ function openBtModal() {
   if (poiEl) { poiEl.checked = !!state.btPoiDual; }
   var ofEl = document.getElementById('btOfAlign');
   if (ofEl) { ofEl.checked = !!state.btOfAlign; }
-  if (window.syncBtSwitchesUI) { window.syncBtSwitchesUI(); }
   syncBtDaysUI();
   document.getElementById('btModal').className = 'modal-bg open';
 }
@@ -4272,13 +3947,6 @@ function initEvents() {
   bindClick('openBtBtn', openBtModal);
   bindClick('closeBtModal', closeBtModal);
   bindClick('btRunBtn', runAppBacktest);
-  ['btTf', 'btMode', 'btRisk'].forEach(function(id) {
-    var el = document.getElementById(id);
-    if (el) {
-      el.addEventListener('change', syncBtMetaPill);
-      el.addEventListener('input', syncBtMetaPill);
-    }
-  });
   var btDaysRow = document.getElementById('btDaysRow');
   if (btDaysRow) {
     btDaysRow.onclick = function(e) {
@@ -4365,23 +4033,17 @@ function initEvents() {
     savePersistedState(); renderHome();
   });
   bindClick('resetSigInclBtn', function() { state.excludedSignals = {}; savePersistedState(); renderHome(); });
-  var sigFilterRowEl = document.getElementById('sigFilterRow');
-  if (sigFilterRowEl) {
-    sigFilterRowEl.onclick = function(e) {
-      var b = e.target.closest ? e.target.closest('.sig-filter-pill[data-sfilt]') : null;
-      if (b) { state.signalFilterMode = b.getAttribute('data-sfilt'); savePersistedState(); renderHome(); }
-    };
-  }
-  var customSigChipsEl = document.getElementById('customSigChips');
-  if (customSigChipsEl) {
-    customSigChipsEl.onclick = function(e) {
-      var c = e.target.closest ? e.target.closest('.sig-chip[data-sig-name]') : null;
-      if (!c) { return; }
-      var nm = c.getAttribute('data-sig-name');
-      if (state.excludedSignals[nm]) { delete state.excludedSignals[nm]; } else { state.excludedSignals[nm] = 1; }
-      savePersistedState(); renderHome();
-    };
-  }
+  document.getElementById('sigFilterRow').onclick = function(e) {
+    var b = e.target.closest ? e.target.closest('.sig-filter-pill[data-sfilt]') : null;
+    if (b) { state.signalFilterMode = b.getAttribute('data-sfilt'); savePersistedState(); renderHome(); }
+  };
+  document.getElementById('customSigChips').onclick = function(e) {
+    var c = e.target.closest ? e.target.closest('.sig-chip[data-sig-name]') : null;
+    if (!c) { return; }
+    var nm = c.getAttribute('data-sig-name');
+    if (state.excludedSignals[nm]) { delete state.excludedSignals[nm]; } else { state.excludedSignals[nm] = 1; }
+    savePersistedState(); renderHome();
+  };
   document.getElementById('marketModeRow').onclick = function(e) {
     var b = e.target.closest ? e.target.closest('.market-pill[data-mmode]') : null;
     if (b) { switchMarketMode(b.getAttribute('data-mmode')); }
@@ -4522,244 +4184,6 @@ document.addEventListener('visibilitychange', function() {
     checkLedgerOfflineSl();
   }
 });
-
-/* === V19.1 單行工具列 + 底部抽屜 + 極簡3開關回測整合 === */
-(function() {
-  var HARD_KEYS = ['hardWr50', 'hardNoWideSl', 'hardNoHighFee', 'hardNoMidRange', 'hardNoSlInVA', 'hardNoBarrier', 'hardHighCorr'];
-
-  function countExcludedSigs() {
-    var cnt = 0, i, nm;
-    for (i = 0; i < ALL_SIGNAL_NAMES.length; i++) {
-      nm = ALL_SIGNAL_NAMES[i];
-      if (state.excludedSignals && state.excludedSignals[nm]) { cnt++; }
-    }
-    return cnt;
-  }
-
-  function isTop3LongActive() {
-    var i, nm;
-    if (state.signalFilterMode !== 'custom') { return false; }
-    for (i = 0; i < ALL_SIGNAL_NAMES.length; i++) {
-      nm = ALL_SIGNAL_NAMES[i];
-      var expectedExcl = !TOP3_LONG_MAP[nm];
-      var actualExcl = !!(state.excludedSignals && state.excludedSignals[nm]);
-      if (expectedExcl !== actualExcl) { return false; }
-    }
-    return true;
-  }
-
-  window.syncFilterDrawerUI = function() {
-    var mode = state.signalFilterMode || 'all';
-    var segBtns = document.querySelectorAll('.smc-seg-btn[data-mode]');
-    var i, btn, k, sig, onCount;
-    for (i = 0; i < segBtns.length; i++) {
-      btn = segBtns[i];
-      btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
-    }
-    var top3Btn = document.getElementById('top3LongBtn');
-    if (top3Btn) { top3Btn.classList.toggle('active', isTop3LongActive()); }
-
-    var hardBtns = document.querySelectorAll('.smc-sw[data-hard]');
-    for (i = 0; i < hardBtns.length; i++) {
-      btn = hardBtns[i];
-      k = btn.getAttribute('data-hard');
-      btn.classList.toggle('active', !!state[k]);
-    }
-
-    var sigBtns = document.querySelectorAll('.smc-sig[data-sig]');
-    onCount = 0;
-    for (i = 0; i < sigBtns.length; i++) {
-      btn = sigBtns[i];
-      sig = btn.getAttribute('data-sig');
-      var isOn = !(state.excludedSignals && state.excludedSignals[sig]);
-      btn.classList.toggle('on', isOn);
-      if (isOn) { onCount++; }
-    }
-    var hint = document.getElementById('sigCountHint');
-    if (hint) { hint.textContent = '(' + onCount + '/' + ALL_SIGNAL_NAMES.length + ')'; }
-
-    var badge = document.getElementById('filterBadge');
-    if (badge) {
-      var exclCnt = countExcludedSigs();
-      badge.textContent = exclCnt;
-      badge.style.display = exclCnt > 0 ? 'inline-block' : 'none';
-    }
-  };
-
-  window.syncBtSwitchesUI = function() {
-    var btns = document.querySelectorAll('[data-bt-chk]');
-    var i, btn, id, chk;
-    for (i = 0; i < btns.length; i++) {
-      btn = btns[i];
-      id = btn.getAttribute('data-bt-chk');
-      chk = document.getElementById(id);
-      if (chk) { btn.classList.toggle('active', !!chk.checked); }
-    }
-  };
-
-  function openFilterDrawer() {
-    window.syncFilterDrawerUI();
-    var bd = document.getElementById('filterBackdrop');
-    var dr = document.getElementById('filterDrawer');
-    if (bd) { bd.classList.remove('hidden'); }
-    if (dr) { dr.classList.remove('hidden'); }
-  }
-
-  function closeFilterDrawer() {
-    var bd = document.getElementById('filterBackdrop');
-    var dr = document.getElementById('filterDrawer');
-    if (bd) { bd.classList.add('hidden'); }
-    if (dr) { dr.classList.add('hidden'); }
-  }
-
-  function applyFilterPreset(preset) {
-    if (preset === 'all') {
-      state.signalFilterMode = 'all';
-      state.excludedSignals = {};
-    } else if (preset === 'no_poc_brk') {
-      state.signalFilterMode = 'custom';
-      state.excludedSignals = { 'POC回調多': 1, 'POC反彈空': 1, '突破多': 1, '跌破空': 1 };
-    } else if (preset === 'momentum') {
-      state.signalFilterMode = 'momentum';
-      state.excludedSignals = {};
-    }
-    savePersistedState();
-    window.syncFilterDrawerUI();
-    renderHome();
-  }
-
-  function bindV191Controls() {
-    var segBtns = document.querySelectorAll('.smc-seg-btn[data-mode]');
-    var i;
-    for (i = 0; i < segBtns.length; i++) {
-      (function(btn) {
-        btn.onclick = function() {
-          state.signalFilterMode = btn.getAttribute('data-mode');
-          savePersistedState();
-          window.syncFilterDrawerUI();
-          renderHome();
-        };
-      })(segBtns[i]);
-    }
-
-    var openBtn = document.getElementById('btnOpenFilter');
-    if (openBtn) { openBtn.onclick = openFilterDrawer; }
-    var closeBtn = document.getElementById('btnCloseFilter');
-    if (closeBtn) { closeBtn.onclick = closeFilterDrawer; }
-    var bd = document.getElementById('filterBackdrop');
-    if (bd) { bd.onclick = closeFilterDrawer; }
-
-    var presetBtns = document.querySelectorAll('.smc-preset-btn[data-preset]');
-    for (i = 0; i < presetBtns.length; i++) {
-      (function(btn) {
-        btn.onclick = function() { applyFilterPreset(btn.getAttribute('data-preset')); };
-      })(presetBtns[i]);
-    }
-
-    var hardBtns = document.querySelectorAll('.smc-sw[data-hard]');
-    for (i = 0; i < hardBtns.length; i++) {
-      (function(btn) {
-        btn.onclick = function() {
-          var k = btn.getAttribute('data-hard');
-          state[k] = !state[k];
-          savePersistedState();
-          window.syncFilterDrawerUI();
-          renderHome();
-        };
-      })(hardBtns[i]);
-    }
-
-    var sigBtns = document.querySelectorAll('.smc-sig[data-sig]');
-    for (i = 0; i < sigBtns.length; i++) {
-      (function(btn) {
-        btn.onclick = function() {
-          var sig = btn.getAttribute('data-sig');
-          if (!state.excludedSignals) { state.excludedSignals = {}; }
-          if (state.excludedSignals[sig]) {
-            delete state.excludedSignals[sig];
-          } else {
-            state.excludedSignals[sig] = 1;
-          }
-          state.signalFilterMode = 'custom';
-          savePersistedState();
-          window.syncFilterDrawerUI();
-          renderHome();
-        };
-      })(sigBtns[i]);
-    }
-
-    var resetBtn = document.getElementById('btnResetFilter');
-    if (resetBtn) {
-      resetBtn.onclick = function() {
-        state.signalFilterMode = 'all';
-        state.excludedSignals = { '突破多': 1 };
-        state.hardWr50 = true;
-        state.hardNoWideSl = true;
-        state.hardNoHighFee = true;
-        state.hardNoMidRange = false;
-        state.hardNoSlInVA = false;
-        state.hardNoBarrier = false;
-        state.hardHighCorr = false;
-        savePersistedState();
-        window.syncFilterDrawerUI();
-        renderHome();
-      };
-    }
-
-    var applyBtn = document.getElementById('btnApplyFilter');
-    if (applyBtn) {
-      applyBtn.onclick = function() {
-        savePersistedState();
-        window.syncFilterDrawerUI();
-        renderHome();
-        closeFilterDrawer();
-      };
-    }
-
-    var btBtns = document.querySelectorAll('[data-bt-chk]');
-    for (i = 0; i < btBtns.length; i++) {
-      (function(btn) {
-        btn.onclick = function() {
-          var id = btn.getAttribute('data-bt-chk');
-          var chk = document.getElementById(id);
-          if (!chk) { return; }
-          chk.checked = !chk.checked;
-          btn.classList.toggle('active', !!chk.checked);
-          if (id === 'btOfAlign') { state.btOfAlign = !!chk.checked; savePersistedState(); }
-          if (id === 'btResonance') { state.btResonance = !!chk.checked; savePersistedState(); }
-          if (id === 'btPoiDual') { state.btPoiDual = !!chk.checked; savePersistedState(); }
-          if (id === 'btHighCorr') { state.hardHighCorr = !!chk.checked; savePersistedState(); window.syncFilterDrawerUI(); }
-        };
-      })(btBtns[i]);
-    }
-
-    window.syncFilterDrawerUI();
-    window.syncBtSwitchesUI();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bindV191Controls);
-  } else {
-    setTimeout(bindV191Controls, 0);
-  }
-
-  var _origRenderHome = window.renderHome;
-  if (typeof renderHome === 'function') {
-    var origRH = renderHome;
-    renderHome = function() {
-      origRH.apply(this, arguments);
-      if (window.syncFilterDrawerUI) { window.syncFilterDrawerUI(); }
-    };
-  }
-  if (typeof openBtModal === 'function') {
-    var origOpenBt = openBtModal;
-    openBtModal = function() {
-      origOpenBt.apply(this, arguments);
-      if (window.syncBtSwitchesUI) { window.syncBtSwitchesUI(); }
-    };
-  }
-})();
-
 </script>
 </body>
 </html>
